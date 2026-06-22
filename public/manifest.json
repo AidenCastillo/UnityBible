@@ -1,0 +1,15 @@
+{
+  "name": "UnityBible",
+  "short_name": "UnityBible",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "/icons/Placeholder.png",
+      "sizes": "600x600",
+      "type": "image/png"
+    }
+  ]
+}
