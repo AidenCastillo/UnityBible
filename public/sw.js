@@ -1,6 +1,6 @@
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open("verselink-cache").then(cache => {
+    caches.open("unitybible-cache").then(cache => {
       return cache.addAll([
         "/",
         "/manifest.json",
