@@ -6,6 +6,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc } from "firebase/firestore"
 import type { User } from "firebase/auth"
 import Link from "next/link"
+import LogoutButton from "@/components/LogoutButton"
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null)
@@ -69,6 +70,7 @@ export default function HomePage() {
               <p>Cross‑reference scripture</p>
             </Link>
           </div>
+          <LogoutButton />
         </>
       ) : (
         <p style={styles.noGroup}>You haven’t joined a group yet.</p>

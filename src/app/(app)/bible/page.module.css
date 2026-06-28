@@ -1,0 +1,72 @@
+/* Typography */
+.readerTitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.chapterHeader {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin: 1rem 0;
+}
+
+/* Layout */
+.readerContainer {
+  padding: 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Verse styling */
+.verse {
+  margin-bottom: 12px;
+  font-size: 1rem;
+}
+
+.verseNumber {
+  font-weight: bold;
+  margin-right: 6px;
+  color: #444;
+}
+
+/* Book selector */
+.bookSelection {
+  margin-bottom: 20px;
+}
+
+.bookSelection select {
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Navigation buttons */
+.buttonContainer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.button {
+  padding: 10px 16px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #334155;
+}
+
+/* Commentary + Comments section */
+.sectionDivider {
+  margin: 30px 0 20px;
+  height: 1px;
+  background: #ddd;
+}

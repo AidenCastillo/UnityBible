@@ -140,3 +140,25 @@ a.secondary {
     --button-secondary-border: #1a1a1a;
   }
 }
+
+/* Base layout wrapper */
+.appWrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Content area */
+.appContent {
+  flex: 1;
+  padding: 20px;
+  padding-bottom: 80px; /* space for bottom nav on mobile */
+}
+
+/* Desktop mode: nav is at the top */
+@media (min-width: 768px) {
+  .appContent {
+    padding-top: 70px;   /* space for top nav */
+    padding-bottom: 20px;
+  }
+}

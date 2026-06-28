@@ -1,0 +1,18 @@
+.verse {
+  margin-bottom: 14px;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+
+.verse:hover {
+  background: #767777;
+}
+
+.verseNumber {
+  font-weight: bold;
+  margin-right: 6px;
+  color: #475569;
+}
