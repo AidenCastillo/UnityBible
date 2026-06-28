@@ -1,0 +1,61 @@
+/* Background overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 2000;
+}
+
+/* Drawer panel */
+.drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 20px 20px 0 0;
+
+  max-height: 60vh;
+  overflow-y: auto;
+
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+}
+
+/* Title */
+.title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #475569;
+}
+
+/* Entry */
+.entry {
+  margin-bottom: 20px;
+}
+
+.range {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #334155;
+}
+
+.text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #475569;
+}
+  
+.author {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+/* No commentary */
+.noCommentary {
+  color: #475569;
+  font-style: italic;
+}

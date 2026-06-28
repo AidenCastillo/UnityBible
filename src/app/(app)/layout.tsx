@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
+import styles from "./page.module.css";
 // import type { Viewport } from 'next'
 import RegisterSW from "./register-sw"
 import AuthProvider from "@/components/AuthProvider";
 import LogoutButton from "@/components/LogoutButton";
+import NavBar from "@/components/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,12 +32,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
    return (
-      <div>
+      <div className={styles.appWrapper}>
         <RegisterSW />
         <AuthProvider>
-          {children}
+          <div className={styles.appContent}>
+            {children}
+          </div>
+          <NavBar />
         </AuthProvider>
-        <LogoutButton />
       </div>
   )
 }

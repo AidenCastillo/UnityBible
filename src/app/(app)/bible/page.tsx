@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 import VerseBlock from "./VerseBlock";
+import CommentaryPanel from "./ComentaryPanel";
+import CommentBox from "./CommentBox";
+import CommentaryDrawer from "./CommentaryDrawer";
 // import styles from "../globals.css";
 
 interface BibleVersionData {
@@ -19,6 +22,10 @@ interface UserData {
         book: string;
         chapter: number;
     };
+    commentary: {
+        verse: string;
+        text: string;
+    }[];
 }
 interface BookData {
     // @ts-expect-error Ignore the info property, it's not relevant to the book data structure
@@ -51,8 +58,16 @@ async function loadUserData(): Promise<UserData> {
     // Get user data from cache
     const response = await fetch("/user.json");
     const data = await response.json();
+
+    const userData: UserData = {
+        version: data.version || "NIV",
+        versionData: data.versionData || (await loadBibleData(data.version || "NIV")),
+        currentReading: data.currentReading || { book: "Genesis", chapter: 1 },
+        commentary: data.commentary || [],
+    }
+
     console.log("User data loaded:", data);
-    return data;
+    return userData;
 }
 
 async function loadBookData(version: string, book: string): Promise<BookData> {
@@ -83,6 +98,18 @@ export default function Bible() {
     const [bookData, setBookData] = useState(null as BookData | null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null as string | null);
+    const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
+
+    const commentaryEntries = [
+    { startVerse: 1, endVerse: 3, text: "Nahum opens with...", author: "John Doe" },
+    { startVerse: 7, endVerse: 7, text: "The Lord is good...", author: "Jane Smith" }
+    ];
+
+    function getCommentaryForVerse(verse: number) {
+    return commentaryEntries.filter(
+        entry => verse >= entry.startVerse && verse <= entry.endVerse
+    );
+    }
 
     async function updateReading(data: UserData, book: string, chapter: number) {
         const newData = {
@@ -136,6 +163,9 @@ export default function Bible() {
     }, [userData?.version, userData?.currentReading.book]);
     return (
         <div>
+            <div>
+                
+            </div>
             {userData && (
                 <div>
                     <h1>{userData.version}</h1>
@@ -151,6 +181,14 @@ export default function Bible() {
                             ))}
                         </select>
                     </div>
+                    <div className={styles.buttonContainer}>
+                        <button className={styles.button} onClick={() => updateReading(userData, userData.currentReading.book, userData.currentReading.chapter - 1)}>
+                            Previous
+                        </button>
+                        <button className={styles.button} onClick={() => updateReading(userData, userData.currentReading.book, userData.currentReading.chapter + 1)}>
+                            Next
+                        </button>
+                    </div>
                     <div className={styles.readingInfo}>
                         <p>{userData.currentReading.book} {userData.currentReading.chapter}</p>
                     </div>
@@ -164,9 +202,16 @@ export default function Bible() {
                             if (!chapterData) return <p>Chapter not found.</p>;
 
                             return Object.entries(chapterData).map(([verse, text]) => (
-                                <VerseBlock key={verse} verse={verse} text={text} />
+                                <VerseBlock key={verse} verse={verse} text={text} onClick={(v) => setSelectedVerse(v)}/>
                             ));
                         })()}
+                        {/* <CommentaryPanel commentary={userData.commentary} /> */}
+                        <CommentaryDrawer
+                        visible={selectedVerse !== null}
+                        onClose={() => setSelectedVerse(null)}
+                        entries={selectedVerse ? getCommentaryForVerse(selectedVerse) : []}
+                        />
+
                     </div>
                     <div className={styles.buttonContainer}>
                         <button className={styles.button} onClick={() => updateReading(userData, userData.currentReading.book, userData.currentReading.chapter - 1)}>

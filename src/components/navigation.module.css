@@ -1,0 +1,84 @@
+/* NAV CONTAINER */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+
+  background: #0a0a0a;
+  padding: 10px 0;
+
+  border-top: 1px solid #0a0a0a;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.08);
+
+  z-index: 1000;
+}
+
+/* DESKTOP MODE */
+@media (min-width: 768px) {
+  .nav {
+    top: 0;
+    bottom: auto;
+    border-bottom: 1px solid #0a0a0a;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+}
+
+/* NAV ITEM */
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+
+  color: #bdbec0;
+  font-size: 0.85rem;
+
+  padding: 6px 10px;
+  border-radius: 10px;
+
+  transition: background 0.2s ease;
+}
+
+.navItem:hover {
+  background: #f1f5f9;
+}
+
+/* ICON */
+.icon {
+  font-size: 1.4rem;
+  margin-bottom: 2px;
+}
+
+/* LABEL */
+.label {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.fab {
+  position: fixed;
+  bottom: 70px;
+  right: 20px;
+
+  width: 56px;
+  height: 56px;
+
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 50%;
+
+  font-size: 1.6rem;
+  cursor: pointer;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.fab:hover {
+  background: #1d4ed8;
+}
