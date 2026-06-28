@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
+import VerseBlock from "./VerseBlock";
 // import styles from "../globals.css";
 
-interface BibleData {
+interface BibleVersionData {
     books: {
         [key: string]: {
             chapters: number;
@@ -13,15 +14,31 @@ interface BibleData {
 
 interface UserData {
     version: string;
-    versionData: BibleData;
+    versionData: BibleVersionData;
     currentReading: {
         book: string;
         chapter: number;
     };
 }
+interface BookData {
+    // @ts-expect-error Ignore the info property, it's not relevant to the book data structure
+    Info: {
+    Copyright: string;
+    Language: string;
+    Meaningless: string;
+    Timestamp: string;
+    Translation: string;
+  };
+  [bookName: string]: {
+    [chapter: string]: {
+      [verse: string]: string;
+    };
+  };
+}
 
 
-async function loadBibleData(version: string): Promise<BibleData> {
+
+async function loadBibleData(version: string): Promise<BibleVersionData> {
     // Get bible data from cache
     const url = `/${version}/bible.json`;
     const response = await fetch(url);
@@ -30,7 +47,7 @@ async function loadBibleData(version: string): Promise<BibleData> {
     return data;
 }
 
-async function loadUserData() {
+async function loadUserData(): Promise<UserData> {
     // Get user data from cache
     const response = await fetch("/user.json");
     const data = await response.json();
@@ -38,7 +55,18 @@ async function loadUserData() {
     return data;
 }
 
-async function saveUserData(data: UserData) {
+async function loadBookData(version: string, book: string): Promise<BookData> {
+    // Get book data from cache
+    const url = `/${version}/${book}.json`;
+    const response = await fetch(url);
+    const data = await response.json();
+    console.log("Book data loaded:", data);
+    return data;
+}
+
+
+
+async function saveUserData(data: UserData){
     const url = "/user.json";
     const result = await fetch(url);
     const cache = await caches.open("unitybible-cache-v1");
@@ -51,7 +79,10 @@ async function saveUserData(data: UserData) {
 
 export default function Bible() {
     const [userData, setUserData] = useState(null as UserData | null);
-    const [bibleData, setBibleData] = useState(null as BibleData | null);
+    const [bibleData, setBibleData] = useState(null as BibleVersionData | null);
+    const [bookData, setBookData] = useState(null as BookData | null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null as string | null);
 
     async function updateReading(data: UserData, book: string, chapter: number) {
         const newData = {
@@ -61,13 +92,48 @@ export default function Bible() {
                 chapter,
             },
         };
+
+        if (!bibleData?.books[book]) {
+            setError(`Book ${book} does not exist in version ${data.version}.`);
+            return;
+        }
+
+        if (chapter < 1 || chapter > bibleData?.books[book]?.chapters) {
+            setError(`Chapter ${chapter} is out of range for book ${book}.`);
+            return;
+        }
+
         await saveUserData(newData);
         setUserData(newData);
     }
+
+
+
     useEffect(() => {
-        loadUserData().then(data => setUserData(data));
-        loadBibleData(userData?.version || "NIV").then(data => setBibleData(data));
+        loadUserData()
+            .then((data) => setUserData(data))
+            .catch((err) => setError("Failed to load user settings."));
     }, []);
+
+    useEffect(() => {
+        if (!userData) return;
+
+        const version = userData.version || "NIV";
+        const book = userData.currentReading.book || "Genesis";
+
+        Promise.resolve()
+            .then(() => setLoading(true))
+            .then(() => Promise.all([loadBibleData(version), loadBookData(version, book)]))
+            .then(([bData, bkData]) => {
+                setBibleData(bData);
+                setBookData(bkData);
+                setLoading(false);
+        })
+        .catch((err) => {
+            setError(`Error loading chapter text: ${err.message}`);
+            setLoading(false);
+        });
+    }, [userData?.version, userData?.currentReading.book]);
     return (
         <div>
             {userData && (
@@ -89,7 +155,18 @@ export default function Bible() {
                         <p>{userData.currentReading.book} {userData.currentReading.chapter}</p>
                     </div>
                     <div className={styles.readingContainer}>
-                        <p>Reading content for {userData.currentReading.book} {userData.currentReading.chapter} goes here.</p>
+                        {bookData && userData && (() => {
+                            const bookName = userData.currentReading.book;
+                            const chapter = userData.currentReading.chapter.toString();
+
+                            const chapterData = bookData[bookName]?.[chapter];
+
+                            if (!chapterData) return <p>Chapter not found.</p>;
+
+                            return Object.entries(chapterData).map(([verse, text]) => (
+                                <VerseBlock key={verse} verse={verse} text={text} />
+                            ));
+                        })()}
                     </div>
                     <div className={styles.buttonContainer}>
                         <button className={styles.button} onClick={() => updateReading(userData, userData.currentReading.book, userData.currentReading.chapter - 1)}>

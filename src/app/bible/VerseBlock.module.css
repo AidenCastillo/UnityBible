@@ -1,0 +1,10 @@
+.verse {
+  margin-bottom: 14px;
+  font-size: 1rem;
+}
+
+.verseNumber {
+  font-weight: bold;
+  margin-right: 6px;
+  color: #475569;
+}
