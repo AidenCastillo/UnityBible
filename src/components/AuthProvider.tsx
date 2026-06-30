@@ -1,24 +1,41 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { onAuthStateChanged } from "firebase/auth"
 import { useRouter } from "next/navigation"
-import { auth } from "@/lib/firebase"
 
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, user => {
-      if (!user) {
-        router.replace("/login")
-      } else {
-        setLoading(false)
-      }
-    })
+    async function checkAuth() {
+      const token = localStorage.getItem("token")
 
-    return () => unsub()
+      // No token → not logged in
+      if (!token) {
+        router.replace("/login")
+        return
+      }
+
+      // Verify token with server
+      const res = await fetch("/api/auth/me", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (!res.ok) {
+        // Token invalid or expired
+        localStorage.removeItem("token")
+        router.replace("/login")
+        return
+      }
+
+      // User is authenticated
+      setLoading(false)
+    }
+
+    checkAuth()
   }, [router])
 
   if (loading) return null

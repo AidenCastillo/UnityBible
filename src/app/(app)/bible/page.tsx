@@ -5,28 +5,11 @@ import VerseBlock from "./VerseBlock";
 import CommentaryPanel from "./ComentaryPanel";
 import CommentBox from "./CommentBox";
 import CommentaryDrawer from "./CommentaryDrawer";
+import type { UserData, BibleVersionData } from "../Types";
 // import styles from "../globals.css";
 
-interface BibleVersionData {
-    books: {
-        [key: string]: {
-            chapters: number;
-        };
-    };
-}
 
-interface UserData {
-    version: string;
-    versionData: BibleVersionData;
-    currentReading: {
-        book: string;
-        chapter: number;
-    };
-    commentary: {
-        verse: string;
-        text: string;
-    }[];
-}
+
 interface BookData {
     // @ts-expect-error Ignore the info property, it's not relevant to the book data structure
     Info: {
@@ -60,10 +43,13 @@ async function loadUserData(): Promise<UserData> {
     const data = await response.json();
 
     const userData: UserData = {
+        uid: data.uid || "",
+        groupId: data.groupId || null,
         version: data.version || "NIV",
-        versionData: data.versionData || (await loadBibleData(data.version || "NIV")),
         currentReading: data.currentReading || { book: "Genesis", chapter: 1 },
         commentary: data.commentary || [],
+        notes: data.notes || {},
+        prayers: data.prayers || {}
     }
 
     console.log("User data loaded:", data);

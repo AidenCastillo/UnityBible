@@ -1,51 +1,74 @@
 "use client"
 
 import { useState } from "react"
-import { sendSignInLinkToEmail } from "firebase/auth"
-import { auth } from "@/lib/firebase"
 import styles from "./page.module.css"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
-  const [sent, setSent] = useState(false)
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
-  const sendLink = async () => {
-    const actionCodeSettings = {
-      url: `${window.location.origin}/login/verify`,
-      handleCodeInApp: true
+  const login = async () => {
+    setLoading(true)
+    setError("")
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.error || "Login failed")
+        setLoading(false)
+        return
+      }
+
+      // Save JWT
+      localStorage.setItem("token", data.token)
+
+      // Redirect to app
+      window.location.href = "/"
+    } catch (err) {
+      setError("Something went wrong")
     }
 
-    await sendSignInLinkToEmail(auth, email, actionCodeSettings)
-    window.localStorage.setItem("emailForSignIn", email)
-    setSent(true)
+    setLoading(false)
   }
 
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Sign In</h1>
 
-      {!sent ? (
-        <>
-          <input
-            type="email"
-            placeholder="Email"
-            className={styles.input}
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-          />
+      <input
+        type="email"
+        placeholder="Email"
+        className={styles.input}
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+      />
 
-          <button
-            onClick={sendLink}
-            className={styles.button}
-          >
-            Send Login Link
-          </button>
-        </>
-      ) : (
-        <p className={styles.success}>
-          A login link has been sent to your email.
-        </p>
-      )}
+      <input
+        type="password"
+        placeholder="Password"
+        className={styles.input}
+        value={password}
+        onChange={e => setPassword(e.target.value)}
+      />
+
+      {error && <p className={styles.error}>{error}</p>}
+
+      <button
+        onClick={login}
+        className={styles.button}
+        disabled={loading}
+      >
+        {loading ? "Signing in..." : "Sign In"}
+      </button>
     </div>
   )
 }

@@ -1,14 +1,12 @@
 "use client"
 
-import { auth } from "@/lib/firebase"
-import { signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
 
 export default function LogoutButton() {
   const router = useRouter()
 
   const logout = async () => {
-    await signOut(auth)
+    localStorage.removeItem("token")
     router.replace("/login")
   }
 

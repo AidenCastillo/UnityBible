@@ -1,39 +1,46 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { auth, db } from "@/lib/firebase"
-import { onAuthStateChanged } from "firebase/auth"
-import { doc, getDoc } from "firebase/firestore"
-import type { User } from "firebase/auth"
 import Link from "next/link"
 import LogoutButton from "@/components/LogoutButton"
 
 export default function HomePage() {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState(null)
   const [group, setGroup] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      if (!u) return
-
-      setUser(u)
-      
-      const ref = doc(db, "users", u.uid)
-      const snap = await getDoc(ref)
-      console.log("User:", u.uid)
-      console.log("Doc exists:", snap.exists())
-      console.log("Data:", snap.data())
-      if (snap.exists()) {
-        setGroup(snap.data().groupId)
+    async function loadUser() {
+      const token = localStorage.getItem("token")
+      if (!token) {
+        window.location.href = "/login"
+        return
       }
-    })
 
-    return () => unsub()
+      const res = await fetch("/api/auth/me", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (!res.ok) {
+        localStorage.removeItem("token")
+        window.location.href = "/login"
+        return
+      }
+
+      const data = await res.json()
+      setUser(data)
+
+      setGroup(data.group)
+      localStorage.setItem("userData", JSON.stringify(data))
+      setLoading(false)
+    }
+
+    loadUser()
   }, [])
 
-  if (!user) {
-    return <p>Loading...</p>
-  }
+  if (loading) return <p>Loading...</p>
 
   return (
     <div style={styles.container}>
@@ -42,7 +49,7 @@ export default function HomePage() {
       {group ? (
         <>
           <p style={styles.subtitle}>You’re in the group:</p>
-          <h2 style={styles.groupName}>{group}</h2>
+          <h2 style={styles.groupName}></h2>
 
           <div style={styles.cardGrid}>
             <Link href="/bible" style={styles.card}>
@@ -70,11 +77,18 @@ export default function HomePage() {
               <p>Cross‑reference scripture</p>
             </Link>
           </div>
-          <LogoutButton />
         </>
       ) : (
-        <p style={styles.noGroup}>You haven’t joined a group yet.</p>
+        <div>
+          <p style={styles.noGroup}>You haven’t joined a group yet.</p>
+          <Link href="/groups/join" style={styles.card}>
+            <h3>Join a Group</h3>
+            <p>Enter a group code to join</p>
+          </Link>
+        </div>
       )}
+
+      <LogoutButton />
     </div>
   )
 }
