@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import jwt from "jsonwebtoken"
+import { verifyAuth } from "@/lib/auth"
 
 export async function POST(req: Request) {
-  const auth = req.headers.get("Authorization")
-  const token = auth.replace("Bearer ", "")
-  const user = jwt.verify(token, process.env.JWT_SECRET!)
+  const user: { id: string } | null = await verifyAuth(req)
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
   const { groupCode } = await req.json()
 
@@ -23,10 +25,10 @@ export async function POST(req: Request) {
 
   // Insert join request
   await db.query(
-    `INSERT INTO group_join_requests (user_id, group_id, status)
-     VALUES ($1, $2, 'pending')
+    `INSERT INTO group_join_requests (id, user_id, group_id, status)
+     VALUES ($1, $2, $3, 'pending')
      ON CONFLICT DO NOTHING`,
-    [user.id, groupId]
+    [crypto.randomUUID(), user.id, groupId]
   )
 
   return NextResponse.json({ message: "Join request sent!" })

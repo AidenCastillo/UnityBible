@@ -11,6 +11,7 @@ export default function NavBar() {
       <NavItem href="/bible" label="Bible" icon="📖" />
       <NavItem href="/notes" label="Notes" icon="📝" />
       <NavItem href="/discussion" label="Chat" icon="💬" />
+      <NavItem href="/groups" label="Groups" icon="👥" />
       <NavItem href="/profile" label="Profile" icon="👤" />
     </nav>
   )

@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import LogoutButton from "@/components/LogoutButton"
+import { Group } from "./Types"
 
 export default function HomePage() {
   const [user, setUser] = useState(null)
-  const [group, setGroup] = useState(null)
+  const [group, setGroup] = useState<Group | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function HomePage() {
       {group ? (
         <>
           <p style={styles.subtitle}>You’re in the group:</p>
-          <h2 style={styles.groupName}></h2>
+          <h2 style={styles.groupName}>{group.name}</h2>
 
           <div style={styles.cardGrid}>
             <Link href="/bible" style={styles.card}>

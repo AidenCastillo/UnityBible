@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken"
 export async function POST(req: Request) {
   const { email, password } = await req.json()
 
+  console.log("Login request:", email)
   const result = await db.query(
     `SELECT * FROM users WHERE email = $1`,
     [email]

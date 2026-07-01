@@ -34,3 +34,14 @@ export interface BibleVersionData {
         };
     };
 }
+
+export interface Group {
+    id: string;
+    name: string;
+    code: string;
+    description: string;
+    settings: {
+        [key: string]: any;
+    };
+    created_at: string;
+}

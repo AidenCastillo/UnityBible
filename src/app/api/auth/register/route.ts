@@ -5,7 +5,7 @@ import { randomUUID } from "crypto"
 
 export async function POST(req: Request) {
   try {
-    const { email, password, displayName } = await req.json()
+    const { email, password, display_name } = await req.json()
 
     // Validate input
     if (!email || !password) {
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     await db.query(
       `INSERT INTO users (id, email, password_hash, display_name)
        VALUES ($1, $2, $3, $4)`,
-      [id, email, hash, displayName]
+      [id, email, hash, display_name]
     )
 
     return NextResponse.json({ success: true })

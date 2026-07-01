@@ -3,10 +3,10 @@ import { db } from "@/lib/db"
 import jwt from "jsonwebtoken"
 
 export async function GET(req: Request) {
-  const auth = req.headers.get("Authorization")
-  if (!auth) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
+    const auth = req.headers.get("Authorization")
+    if (!auth) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
   const token = auth.replace("Bearer ", "")
   const decoded: { id: string } = jwt.verify(token, process.env.JWT_SECRET!) as { id: string }

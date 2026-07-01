@@ -5,9 +5,11 @@ import { verifyAuth } from "@/lib/auth"
 
 // Create a new group
 export async function POST(req: Request) {
-    const user = await verifyAuth(req)
-
-    const { name, createdAt, settings, code, description } = await req.json()
+    const user: { id: string } | null = await verifyAuth(req)
+    if (!user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+    const { name, settings, code, description } = await req.json()
 
     const id = crypto.randomUUID()
 
@@ -32,10 +34,10 @@ export async function POST(req: Request) {
     }
 
     const group = await db.query(
-        `INSERT INTO groups (name, "createdat", settings, code, description, id)
+        `INSERT INTO groups (name, created_at, settings, code, description, id)
          VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING *`,
-        [name, createdAt, settings, code, description, id]
+        [name, new Date(), settings, code, description, id]
     )
 
     if (!group.rows[0]) {

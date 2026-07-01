@@ -1,13 +1,19 @@
 import jwt from "jsonwebtoken"
 
-export function verifyAuth(req: Request) {
+interface Request {
+  headers: {
+    get(name: string): string | null;
+  };
+}
+
+export function verifyAuth(req: Request): Promise<{ id: string } | null> {
   const auth = req.headers.get("Authorization")
-  if (!auth) return null
+  if (!auth) return Promise.resolve(null)
 
   const token = auth.replace("Bearer ", "")
   try {
-    return jwt.verify(token, process.env.JWT_SECRET!)
+    return Promise.resolve(jwt.verify(token, process.env.JWT_SECRET!) as { id: string })
   } catch {
-    return null
+    return Promise.resolve(null)
   }
 }

@@ -23,7 +23,7 @@ export default function CreateGroupPage() {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${localStorage.getItem("token")}`
             },
-            body: JSON.stringify({ name, description, code: groupCode, createdAt: new Date().toISOString(), settings: {} })
+            body: JSON.stringify({ name, description, code: groupCode, settings: {} })
         })
 
         let data = null

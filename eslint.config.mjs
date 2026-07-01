@@ -15,4 +15,10 @@ const eslintConfig = defineConfig([
   ]),
 ]);
 
+const rules = {
+  "@typescript-eslint/no-explicit-any": "off",
+};
+
+eslintConfig.rules = rules;
+
 export default eslintConfig;
