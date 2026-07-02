@@ -158,7 +158,7 @@ a.secondary {
 /* Desktop mode: nav is at the top */
 @media (min-width: 768px) {
   .appContent {
-    padding-top: 70px;   /* space for top nav */
+    padding-top: 80px;   /* space for top nav */
     padding-bottom: 20px;
   }
 }

@@ -5,7 +5,7 @@ import VerseBlock from "./VerseBlock";
 import CommentaryPanel from "./ComentaryPanel";
 import CommentBox from "./CommentBox";
 import CommentaryDrawer from "./CommentaryDrawer";
-import type { UserData, BibleVersionData } from "../Types";
+import type { UserData, BibleVersionData } from "../../../lib/Types";
 // import styles from "../globals.css";
 
 
@@ -146,7 +146,7 @@ export default function Bible() {
             setError(`Error loading chapter text: ${err.message}`);
             setLoading(false);
         });
-    }, [userData?.version, userData?.currentReading.book]);
+    }, [userData, userData?.version, userData?.currentReading.book]);
     return (
         <div>
             <div>

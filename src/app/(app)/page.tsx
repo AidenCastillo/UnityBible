@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import LogoutButton from "@/components/LogoutButton"
-import { Group } from "./Types"
+import { Group } from "../../lib/Types"
 
 export default function HomePage() {
   const [user, setUser] = useState(null)
