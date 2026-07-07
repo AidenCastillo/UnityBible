@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import styles from "./page.module.css";
 import VerseBlock from "./VerseBlock";
 import CommentaryDrawer from "./CommentaryDrawer";
-import type { UserData as ReaderProfile, BibleVersionData } from "../../../lib/Types";
+import type { Group, User, ReaderProfile, BibleVersionData } from "@/lib/Types";
+import { useRouter } from "next/navigation";
 
 interface BookData {
   Info: {
@@ -15,7 +16,7 @@ interface BookData {
     Timestamp: string;
     Translation: string;
   };
-  bookName: {
+  [book: string]: {
     [chapter: string]: {
       [verse: string]: string;
     };
@@ -24,33 +25,21 @@ interface BookData {
 
 async function loadReaderProfile(): Promise<ReaderProfile> {
   const cache = await caches.open("unitybible-cache-v1");
-  const cached = await cache.match("unitybible-user");
+  const cached = await cache.match("unitybible-reader");
 
   if (cached) {
-    const data = await cached.json();
-    console.log("Loaded reader profile from cache:", data);
-    return data;
+    return cached.json();
   }
 
-  // fallback to default
-  const defaultProfile: ReaderProfile = {
-    uid: "",
-    groupId: null,
+  return {
     version: "NIV",
-    currentReading: { book: "Genesis", chapter: 1 },
-    commentary: [],
-    notes: {},
-    prayers: {}
+    currentReading: { book: "Genesis", chapter: 1 }
   };
-
-  console.log("No cached reader profile found, using default.");
-  return defaultProfile;
 }
 
 async function saveReaderProfile(data: ReaderProfile) {
   const cache = await caches.open("unitybible-cache-v1");
-  await cache.put("unitybible-user", new Response(JSON.stringify(data)));
-  console.log("Saved reader profile to cache:", data);
+  await cache.put("unitybible-reader", new Response(JSON.stringify(data)));
 }
 
 async function loadBibleData(version: string): Promise<BibleVersionData> {
@@ -67,35 +56,77 @@ export default function Bible() {
   const searchParams = useSearchParams();
 
   const [readerProfile, setReaderProfile] = useState<ReaderProfile | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
   const [bibleData, setBibleData] = useState<BibleVersionData | null>(null);
   const [bookData, setBookData] = useState<BookData | null>(null);
   const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const urlBook = searchParams.get("book");
   const urlChapter = searchParams.get("chapter");
   const urlVerse = searchParams.get("verse");
 
+  const params = useParams();
+  const group_id = params.group_id || null;
+
   useEffect(() => {
-    loadReaderProfile()
-      .then((profile) => {
-        // override with URL params if present
-        const book = urlBook ? urlBook.charAt(0).toUpperCase() + urlBook.slice(1) : profile.currentReading.book;
-        const chapter = urlChapter ? parseInt(urlChapter) : profile.currentReading.chapter;
+    async function init() {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+        return;
+      }
 
-        const updated = {
-          ...profile,
-          currentReading: { book, chapter }
-        };
+      // Load user from JWT
+      const userRes = await fetch("/api/auth/me", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
 
-        setReaderProfile(updated);
+      if (!userRes.ok) {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+        return;
+      }
 
-        if (urlVerse) {
-          setSelectedVerse(parseInt(urlVerse));
-        }
-      })
-      .catch(() => setError("Failed to load reader profile."));
+      const userData = await userRes.json();
+      setUser(userData);
+
+      // Load groups user belongs to
+      const groupsRes = await fetch("/api/groups", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (groupsRes.ok) {
+        setGroups(await groupsRes.json());
+      }
+
+      // Load cached reader profile
+      const profile = await loadReaderProfile();
+
+      // Apply URL overrides
+      const book = urlBook
+        ? urlBook.charAt(0).toUpperCase() + urlBook.slice(1)
+        : profile.currentReading.book;
+
+      const chapter = urlChapter
+        ? parseInt(urlChapter)
+        : profile.currentReading.chapter;
+
+      const updated = {
+        ...profile,
+        currentReading: { book, chapter }
+      };
+
+      setReaderProfile(updated);
+
+      if (urlVerse) {
+        setSelectedVerse(parseInt(urlVerse));
+      }
+    }
+
+    init();
   }, []);
 
   useEffect(() => {
@@ -115,7 +146,7 @@ export default function Bible() {
         setBookData(book);
         setLoading(false);
       })
-      .catch((err) => {
+      .catch(() => {
         setError("Failed to load Bible text.");
         setLoading(false);
       });
@@ -140,6 +171,14 @@ export default function Bible() {
     await saveReaderProfile(updated);
     setReaderProfile(updated);
   }
+  const router = useRouter();
+  function changeGroup(newGroupId: string, book: string, chapter: number) {
+    if (newGroupId) {
+      router.push(`/groups/${newGroupId}/bible?book=${book}&chapter=${chapter}`);
+    } else {
+      router.push(`/bible?book=${book}&chapter=${chapter}`);
+    }
+  }
 
   if (loading || !readerProfile || !bibleData || !bookData) {
     return <p>Loading...</p>;
@@ -153,7 +192,7 @@ export default function Bible() {
     <div>
       <h1>{readerProfile.version}</h1>
 
-      {/* Book + Chapter Select */}
+      {/* Book + Chapter + Group Select */}
       <div className={styles.bookSelection}>
         <select
           value={bookName}
@@ -168,36 +207,32 @@ export default function Bible() {
           value={chapter}
           onChange={(e) => updateReading(bookName, parseInt(e.target.value))}
         >
-          {Array.from({ length: bibleData.books[bookName].chapters }, (_, i) => i + 1)
-            .map((ch) => (
-              <option key={ch} value={ch}>{ch}</option>
-            ))}
+          {Array.from(
+            { length: bibleData.books[bookName].chapters },
+            (_, i) => i + 1
+          ).map((ch) => (
+            <option key={ch} value={ch}>{ch}</option>
+          ))}
         </select>
-      </div>
 
-      <div className={styles.buttonContainer}>
-        <button className={styles.button}
-          onClick={() => {
-            const prevChapter = readerProfile.currentReading.chapter - 1;
-            if (prevChapter >= 1) {
-              updateReading(bookName, prevChapter);
+        <select
+          value={group_id || ""}
+          onChange={(e) => {
+            const newGroup = e.target.value || null;
+            if (newGroup) {
+              changeGroup(newGroup, bookName, parseInt(chapter));
+            }else {
+              changeGroup("", bookName, parseInt(chapter));
             }
           }}
-          disabled={readerProfile.currentReading.chapter <= 1}
         >
-          Previous Chapter
-        </button>
-        <button className={styles.button}
-          onClick={() => {
-            const nextChapter = readerProfile.currentReading.chapter + 1;
-            if (nextChapter <= bibleData.books[bookName].chapters) {
-              updateReading(bookName, nextChapter);
-            }
-          }}
-          disabled={readerProfile.currentReading.chapter >= bibleData.books[bookName].chapters}
-        >
-          Next Chapter
-        </button>
+          <option value="">No Group</option>
+          {groups.map((group) => (
+            <option key={group.id} value={group.id}>
+              {group.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Chapter Text */}
@@ -217,32 +252,11 @@ export default function Bible() {
         <CommentaryDrawer
           visible={selectedVerse !== null}
           onClose={() => setSelectedVerse(null)}
-          entries={[]} // plug in your commentary logic
+          book={bookName}
+          chapter={readerProfile.currentReading.chapter}
+          verse={selectedVerse}
+          group_id={group_id || ""}
         />
-      </div>
-      <div className={styles.buttonContainer}>
-        <button className={styles.button}
-          onClick={() => {
-            const prevChapter = readerProfile.currentReading.chapter - 1;
-            if (prevChapter >= 1) {
-              updateReading(bookName, prevChapter);
-            }
-          }}
-          disabled={readerProfile.currentReading.chapter <= 1}
-        >
-          Previous Chapter
-        </button>
-        <button className={styles.button}
-          onClick={() => {
-            const nextChapter = readerProfile.currentReading.chapter + 1;
-            if (nextChapter <= bibleData.books[bookName].chapters) {
-              updateReading(bookName, nextChapter);
-            }
-          }}
-          disabled={readerProfile.currentReading.chapter >= bibleData.books[bookName].chapters}
-        >
-          Next Chapter
-        </button>
       </div>
     </div>
   );
