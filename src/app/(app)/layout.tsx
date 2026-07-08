@@ -26,20 +26,18 @@ export const metadata = {
 }
 
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-   return (
-      <div className={styles.appWrapper}>
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className={styles.appWrapper}>
         <RegisterSW />
         <AuthProvider>
-          <div className={styles.appContent}>
-            {children}
-          </div>
           <NavBar />
+          <main className={styles.appContent}>
+            {children}
+          </main>
         </AuthProvider>
-      </div>
-  )
+      </body>
+    </html>
+  );
 }

@@ -11,7 +11,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button onClick={logout} className="text-red-600">
+    <button onClick={logout} style={{ backgroundColor: "var(--first-color)", color: "var(--fourth-color)", padding: "0.5rem 1rem", borderRadius: "4px", border: "none", cursor: "pointer" }}>
       Logout
     </button>
   )

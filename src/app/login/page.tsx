@@ -64,7 +64,7 @@ export default function LoginPage() {
 
       <button
         onClick={login}
-        className={styles.button}
+        className={styles.primaryButton}
         disabled={loading}
       >
         {loading ? "Signing in..." : "Sign In"}
