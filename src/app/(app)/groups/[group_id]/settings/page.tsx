@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import styles from "./page.module.css"
 import { User } from "@/lib/Types"
+import UserDetailsModal from "./UserDetailsModal"
 
 interface GroupJoinRequest {
   id: string
@@ -20,6 +21,7 @@ export default function GroupSettingsPage() {
   const groupId = params.group_id
 
   const [group, setGroup] = useState(null)
+  const [members, setMembers] = useState<User[]>([])
   const [user, setUser] = useState<User | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -27,73 +29,77 @@ export default function GroupSettingsPage() {
   const [newName, setNewName] = useState("")
   const [newCode, setNewCode] = useState("")
   const [requests, setRequests] = useState<GroupJoinRequest[]>([])
+  const [newDescription, setNewDescription] = useState("")
 
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+
+  async function load() {
+      const token = localStorage.getItem("token")
+      if (!token) {
+          window.location.href = "/login"
+          return
+      }
+
+      // Fetch user
+      const userRes = await fetch("/api/auth/me", {
+          headers: { Authorization: `Bearer ${token}` }
+      })
+      if (!userRes.ok) {
+          localStorage.removeItem("token")
+          window.location.href = "/login"
+          return
+      }
+      const userData = await userRes.json()
+      console.log("Current user:", userData)
+      setUser(userData)
+
+      // Fetch group
+      const groupRes = await fetch(`/api/groups/${groupId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+      })
+      if (!groupRes.ok) {
+          setLoading(false)
+          return
+      }
+      const groupData = await groupRes.json()
+      console.log("Current group:", groupData)
+      setGroup(groupData)
+      setNewName(groupData.name)
+      setNewCode(groupData.code)
+      setNewDescription(groupData.description)
+
+      // Fetch members to check admin role
+      const membersRes = await fetch(`/api/groups/${groupId}/members`, {
+          headers: { Authorization: `Bearer ${token}` }
+      })
+      if (membersRes.ok) {
+          const membersData = await membersRes.json()
+          setMembers(membersData)
+          for (const member of membersData) {
+              console.log("Member:", member)
+              if (member.id === userData.id && member.role === "admin") {
+                  setIsAdmin(true)
+                  break
+              }
+          }
+      }
+
+      // Fetch join requests
+      const reqRes = await fetch(`/api/groups/${groupId}/requests`, {
+          headers: { Authorization: `Bearer ${token}` }
+      })
+      if (reqRes.ok) {
+          const reqData = await reqRes.json()
+          console.log("Join requests:", reqData)
+          setRequests(reqData)
+      }
+
+      setLoading(false)
+  }
   // Load group + user
   useEffect(() => {
-    async function load() {
-        const token = localStorage.getItem("token")
-        if (!token) {
-            window.location.href = "/login"
-            return
-        }
-
-        // Fetch user
-        const userRes = await fetch("/api/auth/me", {
-            headers: { Authorization: `Bearer ${token}` }
-        })
-        if (!userRes.ok) {
-            localStorage.removeItem("token")
-            window.location.href = "/login"
-            return
-        }
-        const userData = await userRes.json()
-        console.log("Current user:", userData)
-        setUser(userData)
-
-        // Fetch group
-        const groupRes = await fetch(`/api/groups/${groupId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-        })
-        if (!groupRes.ok) {
-            setLoading(false)
-            return
-        }
-        const groupData = await groupRes.json()
-        console.log("Current group:", groupData)
-        setGroup(groupData)
-        setNewName(groupData.name)
-        setNewCode(groupData.code)
-
-        // Fetch members to check admin role
-        const membersRes = await fetch(`/api/groups/${groupId}/members`, {
-            headers: { Authorization: `Bearer ${token}` }
-        })
-        if (membersRes.ok) {
-            const membersData = await membersRes.json()
-            for (const member of membersData) {
-                console.log("Member:", member)
-                if (member.id === userData.id && member.role === "admin") {
-                    setIsAdmin(true)
-                    break
-                }
-            }
-        }
-
-        // Fetch join requests
-        const reqRes = await fetch(`/api/groups/${groupId}/requests`, {
-            headers: { Authorization: `Bearer ${token}` }
-        })
-        if (reqRes.ok) {
-            const reqData = await reqRes.json()
-            console.log("Join requests:", reqData)
-            setRequests(reqData)
-        }
-
-        setLoading(false)
-    }
-
     load()
-  }, [groupId])
+  }, [groupId, selectedUser])
 
   // Update group name
   async function updateName() {
@@ -111,6 +117,7 @@ export default function GroupSettingsPage() {
     } else {
       alert("Failed to update name.")
     }
+    await load() // Refresh group data
   }
 
   // Update group code
@@ -129,6 +136,25 @@ export default function GroupSettingsPage() {
     } else {
       alert("Failed to update code.")
     }
+    await load() // Refresh group data
+  }
+
+  async function updateDescription() {
+    const token = localStorage.getItem("token")
+    const res = await fetch(`/api/groups/${groupId}?description=${newDescription}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if (res.ok) {
+      alert("Group description updated!")
+    } else {
+      alert("Failed to update description.")
+    }
+    await load() // Refresh group data
   }
 
   // Approve / reject join requests
@@ -147,6 +173,7 @@ export default function GroupSettingsPage() {
     } else {
       alert("Failed to update request.")
     }
+    await load() // Refresh group data
   }
 
   if (loading) return <p>Loading...</p>
@@ -179,7 +206,33 @@ export default function GroupSettingsPage() {
         <button className={styles.primaryButton} onClick={updateCode}>
           Update Code
         </button>
+
+        <label className={styles.label}>Group Description</label>
+        <textarea
+          className={styles.textarea}
+          value={newDescription}
+          onChange={(e) => setNewDescription(e.target.value)}
+        />
+        <button className={styles.primaryButton} onClick={updateDescription}>
+          Update Description
+        </button>
       </div>
+
+      <div className={styles.section}>
+        <h2>Members</h2>
+        <ul className={styles.memberList}>
+          {members.map((member: any) => (
+            <li key={member.id} className={styles.memberItem} onClick={() => setSelectedUser(member)}>
+              {member.display_name} ({member.role})
+            </li>
+          ))}
+        </ul>
+      </div>
+      
+      <UserDetailsModal 
+        visible={!!selectedUser}
+        user={selectedUser} 
+        onClose={() => setSelectedUser(null)} />
 
       <div className={styles.section}>
         <h2>Join Requests</h2>

@@ -53,6 +53,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const url = new URL(req.url)
     const name = url.searchParams.get("name")
     const code = url.searchParams.get("code")
+    const description = url.searchParams.get("description")
     
     const updates: string[] = []
     const values: string[] = []
@@ -65,6 +66,11 @@ export async function POST(req: NextRequest, context: RouteContext) {
     if (code) {
         updates.push(`code = $${index++}`)
         values.push(code)
+    }
+
+    if (description) {
+        updates.push(`description = $${index++}`)
+        values.push(description)
     }
 
     if (updates.length === 0) {
