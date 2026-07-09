@@ -32,7 +32,7 @@ export default function LoginPage() {
       localStorage.setItem("token", data.token)
 
       // Redirect to app
-      window.location.href = "/"
+      window.location.href = "/home"
     } catch (err) {
       setError("Something went wrong")
     }

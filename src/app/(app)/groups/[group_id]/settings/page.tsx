@@ -166,7 +166,7 @@ export default function GroupSettingsPage() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
         />
-        <button className={styles.button} onClick={updateName}>
+        <button className={styles.primaryButton} onClick={updateName}>
           Update Name
         </button>
 
@@ -176,7 +176,7 @@ export default function GroupSettingsPage() {
           value={newCode}
           onChange={(e) => setNewCode(e.target.value)}
         />
-        <button className={styles.button} onClick={updateCode}>
+        <button className={styles.primaryButton} onClick={updateCode}>
           Update Code
         </button>
       </div>
@@ -200,13 +200,13 @@ export default function GroupSettingsPage() {
                 </table>
                 
                 <button
-                  className={styles.approve}
+                  className={styles.primaryButton}
                   onClick={() => handleRequest(req.id, "approve")}
                 >
                   Approve
                 </button>
                 <button
-                  className={styles.reject}
+                  className={styles.primaryButton}
                   onClick={() => handleRequest(req.id, "reject")}
                 >
                   Reject

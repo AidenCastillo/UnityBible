@@ -25,19 +25,18 @@ export const metadata = {
   themeColor: "#black"
 }
 
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className={styles.appWrapper}>
+    <div>
+      <div>
         <RegisterSW />
         <AuthProvider>
-          <NavBar />
           <main className={styles.appContent}>
             {children}
           </main>
+          <NavBar />
         </AuthProvider>
-      </body>
-    </html>
+      </div>
+    </div>
   );
 }

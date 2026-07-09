@@ -7,7 +7,7 @@ export default function NotFound() {
       <h2 className={styles.title}>Not Found</h2>
       <p className={styles.description}>Could not find requested resource</p>
       <p className={styles.description}>URL may not exist yet</p>
-      <Link href="/" className={styles.link}>
+      <Link href="/home" className={styles.link}>
         Return Home
       </Link>
     </div>
