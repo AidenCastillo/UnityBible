@@ -9,6 +9,7 @@ export default function LandingPage() {
         <h1 className={styles.logo}>Unity Bible</h1>
 
         <nav className={styles.nav}>
+          <Link href="/roadmap" className={styles.navLink}>Roadmap</Link>
           <Link href="/login" className={styles.navLink}>Login</Link>
           <Link href="/register" className={styles.navLink}>Register</Link>
         </nav>
@@ -82,7 +83,9 @@ export default function LandingPage() {
           <Link href="/privacy" className={styles.footerLink}>Privacy Policy</Link>
           <Link href="/terms" className={styles.footerLink}>Terms of Service</Link>
           <Link href="/contact" className={styles.footerLink}>Contact</Link>
-          <Link href="/github" className={styles.footerLink}>GitHub</Link>
+          <Link href="https://github.com/AidenCastillo/unitybible" className={styles.footerLink} target="_blank">
+            GitHub
+          </Link>
         </div>
 
         <p className={styles.footerText}>© 2026 Unity Bible. All rights reserved.</p>
