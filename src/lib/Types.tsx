@@ -10,6 +10,7 @@ export type User = {
     id: string;
     display_name: string;
     email: string;
+    role: "admin" | "member" | "guest";
     created_at: string;
 }
 

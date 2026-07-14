@@ -13,7 +13,7 @@ export async function GET(req: Request) {
 
   // Get user details
   const userRes = await db.query(
-    `SELECT id, email, display_name FROM users WHERE id = $1 LIMIT 1`,
+    `SELECT id, email, display_name, role FROM users WHERE id = $1 LIMIT 1`,
     [decoded.id]
   )
 

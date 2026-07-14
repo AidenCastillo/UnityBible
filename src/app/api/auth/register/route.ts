@@ -32,9 +32,9 @@ export async function POST(req: Request) {
 
     // Insert user
     await db.query(
-      `INSERT INTO users (id, email, password_hash, display_name)
-       VALUES ($1, $2, $3, $4)`,
-      [id, email, hash, display_name]
+      `INSERT INTO users (id, email, password_hash, display_name, role)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, email, hash, display_name, "member"]
     )
 
     return NextResponse.json({ success: true })
