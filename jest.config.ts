@@ -1,17 +1,18 @@
-import nextJest from "next/jest";
+import nextJest from "next/jest.js";
 
 const createJestConfig = nextJest({
-  // Provide the path to your Next.js app to load next.config.js and .env files
-  dir: './',
+	// Provide the path to your Next.js app to load next.config.js and .env files
+	dir: "./",
 });
 
 // Add any custom Jest configuration to be passed to Next.js
 const customJestConfig = {
-  clearMocks: true,
-  collectCoverage: true,
-  coverageDirectory: "coverage",
-  coverageProvider: "v8",
-  testEnvironment: "node",
+	clearMocks: true,
+	collectCoverage: true,
+	coverageDirectory: "coverage",
+	coverageProvider: "v8" as const,
+	testEnvironment: "node",
+	// setupFilesAfterEnv: ["./jest.setup.js"],
 };
-// @ts-expect-error ignore
-module.exports = createJestConfig(customJestConfig);
+
+export default createJestConfig(customJestConfig);

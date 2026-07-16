@@ -1,3 +1,5 @@
+// import { token } from "../shared.ts";
+
 // Test create user endpoint
 describe("POST /api/auth/register", () => {
 	it("should create a new user", async () => {
@@ -34,7 +36,8 @@ describe("POST /api/auth/register", () => {
 	});
 });
 
-describe("POST /api/auth/login", () => {
+describe("POST /api/auth/login & GET /api/auth/me", () => {
+	let token;
 	it("should log in a user and return a JWT token", async () => {
 		const res = await fetch("http://localhost:3000/api/auth/login", {
 			method: "POST",
@@ -50,6 +53,19 @@ describe("POST /api/auth/login", () => {
 		expect(res.status).toBe(200);
 		const data = await res.json();
 		expect(data).toHaveProperty("token");
+		token = data.token;
+	});
+	it("should return the logged-in user's information", async () => {
+		const res = await fetch("http://localhost:3000/api/auth/me", {
+			method: "GET",
+			headers: {
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		expect(res.status).toBe(200);
+		const data = await res.json();
+		expect(data).toHaveProperty("display_name", "Test User");
 	});
 });
 

@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import jwt from "jsonwebtoken";
+import { verifyAuth } from "@/lib/auth";
 
 export async function GET(req: Request) {
-	const auth = req.headers.get("Authorization");
-	if (!auth) {
+	const user = await verifyAuth(req);
+
+	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
-
-	const token = auth.replace("Bearer ", "");
-	const decoded: { id: string } = jwt.verify(
-		token,
-		process.env.JWT_SECRET!,
-	) as { id: string };
 
 	// Get user details
 	const userRes = await db.query(
 		`SELECT id, email, display_name, role, church_name FROM users WHERE id = $1 LIMIT 1`,
-		[decoded.id],
+		[user.id],
 	);
 
 	if (userRes.rows.length === 0) {
@@ -29,7 +25,7 @@ export async function GET(req: Request) {
       FROM groups g
       JOIN group_members gm ON g.id = gm.group_id
       WHERE gm.user_id = $1`,
-		[decoded.id],
+		[user.id],
 	);
 
 	if (groupRes.rows.length === 0) {

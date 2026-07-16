@@ -27,5 +27,5 @@ export async function POST(req: Request) {
 		{ expiresIn: "7d" },
 	);
 
-	return NextResponse.json({ token });
+	return NextResponse.json({ token: token });
 }

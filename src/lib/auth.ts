@@ -1,11 +1,5 @@
 import jwt from "jsonwebtoken";
 
-interface Request {
-	headers: {
-		get(name: string): string | null;
-	};
-}
-
 export function verifyAuth(req: Request): Promise<{ id: string } | null> {
 	const auth = req.headers.get("Authorization");
 	const apiKey = req.headers.get("X-API-Key");
@@ -19,8 +13,10 @@ export function verifyAuth(req: Request): Promise<{ id: string } | null> {
 		return Promise.resolve(null);
 	}
 
-	const token = auth?.replace("Bearer ", "");
-
+	if (!auth || !auth.startsWith("Bearer ")) {
+		return Promise.resolve(null);
+	}
+	const token = auth.replace("Bearer ", "");
 	if (!token) {
 		return Promise.resolve(null);
 	}
