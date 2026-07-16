@@ -14,13 +14,6 @@ export async function GET(req: NextRequest, context: RouteContext) {
 
 	const { group_id: guid } = await context.params;
 
-	console.log(
-		"Fetching group details for user:",
-		user.id,
-		"and group:",
-		guid,
-	);
-
 	const groupRes = await db.query(
 		`SELECT g.id, g.name, g.code, g.description, g.settings FROM groups g
          JOIN group_members gm ON g.id = gm.group_id
@@ -97,4 +90,37 @@ export async function POST(req: NextRequest, context: RouteContext) {
 	}
 
 	return NextResponse.json({ message: "Group updated successfully" });
+}
+
+export async function DELETE(req: NextRequest, context: RouteContext) {
+	const user = await verifyAuth(req);
+	if (!user) {
+		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	}
+
+	const { group_id: guid } = await context.params;
+
+	// check if user is admin of the group
+	let groupRes = await db.query(
+		`SELECT gm.role FROM group_members gm
+         WHERE gm.user_id = $1 AND gm.group_id = $2`,
+		[user.id, guid],
+	);
+	if (groupRes.rows.length === 0 || groupRes.rows[0].role !== "admin") {
+		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+	}
+
+	// delete the group
+	groupRes = await db.query(`DELETE FROM groups WHERE id = $1 RETURNING *`, [
+		guid,
+	]);
+
+	if (groupRes.rowCount === 0) {
+		return NextResponse.json(
+			{ error: "Group not found or not owned by user" },
+			{ status: 404 },
+		);
+	}
+
+	return NextResponse.json({ message: "Group deleted successfully" });
 }
