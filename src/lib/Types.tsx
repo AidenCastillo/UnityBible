@@ -49,6 +49,31 @@ export interface GroupJoinRequest {
 	created_at: string;
 }
 
+export type GroupEvent = {
+	id: string;
+	group_id: string;
+	title: string;
+	description: string;
+	start_time: string;
+	end_time: string;
+	created_at: string;
+};
+
+export enum DAY_OF_WEEK {
+	SUNDAY = 0,
+	MONDAY = 1,
+	TUESDAY = 2,
+	WEDNESDAY = 3,
+	THURSDAY = 4,
+	FRIDAY = 5,
+	SATURDAY = 6,
+}
+
+export type RecurringGroupEvent = GroupEvent & {
+	frequency: "daily" | "weekly" | "biweekly" | "monthly" | "yearly";
+	days_of_week?: DAY_OF_WEEK[]; // For weekly or biweekly events
+};
+
 export type Prayer = {
 	id: string;
 	user_id: string;
