@@ -1,74 +1,86 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import styles from "./page.module.css"
+import { useState } from "react";
+import styles from "./page.module.css";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState("");
+	const [loading, setLoading] = useState(false);
 
-  const login = async () => {
-    setLoading(true)
-    setError("")
+	const login = async () => {
+		setLoading(true);
+		setError("");
 
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      })
+		try {
+			const res = await fetch("/api/auth/login", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, password }),
+			});
 
-      const data = await res.json()
+			const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.error || "Login failed")
-        setLoading(false)
-        return
-      }
+			if (!res.ok) {
+				setError(data.error || "Login failed");
+				setLoading(false);
+				return;
+			}
 
-      // Save JWT
-      localStorage.setItem("token", data.token)
+			// Save JWT
+			localStorage.setItem("token", data.token);
 
-      // Redirect to app
-      window.location.href = "/home"
-    } catch (err) {
-      setError("Something went wrong")
-    }
+			// Redirect to app
+			window.location.href = "/home";
+		} catch (err) {
+			setError("Something went wrong");
+		}
 
-    setLoading(false)
-  }
+		setLoading(false);
+	};
 
-  return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Sign In</h1>
+	return (
+		<div className={styles.page}>
+			<h1 className={styles.title}>Sign In</h1>
 
-      <input
-        type="email"
-        placeholder="Email"
-        className={styles.input}
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-      />
+			<input
+				type="email"
+				placeholder="Email"
+				className={styles.input}
+				value={email}
+				onChange={(e) => setEmail(e.target.value)}
+			/>
 
-      <input
-        type="password"
-        placeholder="Password"
-        className={styles.input}
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-      />
+			<input
+				type="password"
+				placeholder="Password"
+				className={styles.input}
+				value={password}
+				onChange={(e) => setPassword(e.target.value)}
+				onKeyDown={(e) => {
+					if (e.key === "Enter") {
+						login();
+					}
+				}}
+			/>
 
-      {error && <p className={styles.error}>{error}</p>}
+			{error && <p className={styles.error}>{error}</p>}
 
-      <button
-        onClick={login}
-        className={styles.primaryButton}
-        disabled={loading}
-      >
-        {loading ? "Signing in..." : "Sign In"}
-      </button>
-    </div>
-  )
+			<button
+				onClick={login}
+				className={styles.primaryButton}
+				disabled={loading}
+			>
+				{loading ? "Signing in..." : "Sign In"}
+			</button>
+
+			<p className={styles.registerText}>
+				Don't have an account?{" "}
+				<a href="/register" className={styles.signupLink}>
+					Sign Up
+				</a>
+			</p>
+		</div>
+	);
 }
