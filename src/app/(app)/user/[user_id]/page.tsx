@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 import { Icon } from "@iconify/react";
 import { User } from "@/lib/Types";
+import { loadUser } from "@/components/AuthProvider";
 
 export default function UserPage() {
 	const [userData, setUserData] = useState<User | null>(null);
@@ -30,27 +31,15 @@ export default function UserPage() {
 			setLoading(false);
 		}
 
-		async function fetchCurrentUserId() {
-			const token = localStorage.getItem("token");
-			if (!token) {
-				setCurrentUserId(null);
-				return;
-			}
-			const res = await fetch("/api/auth/me", {
-				method: "GET",
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			});
-			if (res.ok) {
-				const data = await res.json();
-				setCurrentUserId(data.id);
-			} else {
-				setCurrentUserId(null);
+		async function init() {
+			const userData = await loadUser();
+			if (userData) {
+				setCurrentUserId(userData.id);
 			}
 		}
+
+		init();
 		fetchUserData();
-		fetchCurrentUserId();
 	}, [userId, currentUserId]);
 
 	if (loading || !userData) {

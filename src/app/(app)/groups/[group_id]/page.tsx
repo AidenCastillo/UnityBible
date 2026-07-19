@@ -5,6 +5,7 @@ import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import styles from "./page.module.css";
 import { useParams } from "next/navigation";
+import { loadUser } from "@/components/AuthProvider";
 
 export default function GroupPage() {
 	const [group, setGroup] = useState<Group | null>(null);
@@ -15,45 +16,26 @@ export default function GroupPage() {
 	const params = useParams();
 
 	useEffect(() => {
-		async function fetchGroup() {
-			const guid = params.group_id;
-			const res = await fetch(`/api/groups/${guid}`, {
-				headers: {
-					Authorization: `Bearer ${localStorage.getItem("token")}`,
-				},
-			});
-
-			if (!res.ok) {
+		async function init() {
+			const userData = await loadUser();
+			if (!userData) {
 				setLoading(false);
 				return;
 			}
-			const data = await res.json();
-			setGroup(data);
+			setUser(userData);
+			if (userData.group) {
+				const groupData = userData.group.find(
+					(g: Group) => g.id === params.group_id,
+				);
+				if (groupData) {
+					setGroup(groupData);
+				}
+			}
+
 			setLoading(false);
 		}
 
-		async function fetchUser() {
-			const token = localStorage.getItem("token");
-			if (!token) {
-				window.location.href = "/login";
-				return;
-			}
-			const res = await fetch("/api/auth/me", {
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			});
-			if (!res.ok) {
-				localStorage.removeItem("token");
-				window.location.href = "/login";
-				return;
-			}
-			const data = await res.json();
-			setUser(data);
-		}
-
-		fetchGroup();
-		fetchUser();
+		init();
 	}, [params]);
 
 	useEffect(() => {

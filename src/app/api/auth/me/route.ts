@@ -32,5 +32,5 @@ export async function GET(req: Request) {
 		return NextResponse.json({ ...userRes.rows[0], group: null });
 	}
 
-	return NextResponse.json({ ...userRes.rows[0], group: groupRes.rows[0] });
+	return NextResponse.json({ ...userRes.rows[0], group: groupRes.rows });
 }

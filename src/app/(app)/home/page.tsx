@@ -5,6 +5,7 @@ import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
 import { Group } from "@/lib/Types";
 import styles from "./page.module.css";
+import { loadUser } from "@/components/AuthProvider";
 
 export default function HomePage() {
 	const [user, setUser] = useState(null);
@@ -12,34 +13,16 @@ export default function HomePage() {
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		async function loadUser() {
-			const token = localStorage.getItem("token");
-			if (!token) {
-				window.location.href = "/login";
-				return;
+		async function getUserData() {
+			const userData = await loadUser();
+			if (userData) {
+				setUser(userData);
+				setGroup(userData.group);
 			}
-
-			const res = await fetch("/api/auth/me", {
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			});
-
-			if (!res.ok) {
-				localStorage.removeItem("token");
-				window.location.href = "/login";
-				return;
-			}
-
-			const data = await res.json();
-			setUser(data);
-
-			setGroup(data.group);
-			localStorage.setItem("userData", JSON.stringify(data));
 			setLoading(false);
 		}
 
-		loadUser();
+		getUserData();
 	}, []);
 
 	if (loading) return <p>Loading...</p>;
