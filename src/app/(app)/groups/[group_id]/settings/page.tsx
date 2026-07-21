@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import styles from "./page.module.css";
+import MemberGridStyles from "../members/MemberGrid.module.css";
 import { User } from "@/lib/Types";
 import UserDetailsModal from "./UserDetailsModal";
 import { loadUser } from "@/components/AuthProvider";
+import OptionsOverlay from "@/components/OptionsOverlay";
 
 interface GroupJoinRequest {
 	id: string;
@@ -33,6 +35,9 @@ export default function GroupSettingsPage() {
 	const [newDescription, setNewDescription] = useState("");
 
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
+	const [selectedJoinRequest, setSelectedJoinRequest] =
+		useState<GroupJoinRequest | null>(null);
+	const [showJoinRequestModal, setShowJoinRequestModal] = useState(false);
 
 	async function load() {
 		const userData = await loadUser();
@@ -145,7 +150,10 @@ export default function GroupSettingsPage() {
 	}
 
 	// Approve / reject join requests
-	async function handleRequest(id: string, action: "approve" | "reject") {
+	async function handleRequest(
+		id: string,
+		action: "approve" | "reject" | "reject_reapply",
+	) {
 		const token = localStorage.getItem("token");
 		const res = await fetch(
 			`/api/groups/${groupId}/requests?id=${id}&action=${action}`,
@@ -212,18 +220,23 @@ export default function GroupSettingsPage() {
 			</div>
 
 			<div className={styles.section}>
-				<h2>Members</h2>
-				<ul className={styles.memberList}>
-					{members.map((member: any) => (
-						<li
-							key={member.id}
-							className={styles.memberItem}
-							onClick={() => setSelectedUser(member)}
-						>
-							{member.display_name} ({member.role})
-						</li>
-					))}
-				</ul>
+				<div className={MemberGridStyles.memberGrid}>
+					<h2 className={MemberGridStyles.memberGridTitle}>
+						Members
+					</h2>
+					<p>Click on a member to view details.</p>
+					<ul className={MemberGridStyles.memberList}>
+						{members.map((member: any) => (
+							<li
+								key={member.id}
+								className={MemberGridStyles.memberItem}
+								onClick={() => setSelectedUser(member)}
+							>
+								{member.display_name} ({member.role})
+							</li>
+						))}
+					</ul>
+				</div>
 			</div>
 
 			<UserDetailsModal
@@ -233,44 +246,67 @@ export default function GroupSettingsPage() {
 			/>
 
 			<div className={styles.section}>
-				<h2>Join Requests</h2>
+				<div className={MemberGridStyles.memberGrid}>
+					<h2 className={MemberGridStyles.memberGridTitle}>
+						Join Requests
+					</h2>
 
-				{requests.length === 0 ? (
-					<p>No pending requests.</p>
-				) : (
-					<ul className={styles.requestList}>
-						{requests.map((req: GroupJoinRequest) => (
-							<li key={req.id} className={styles.requestItem}>
-								<table>
-									<tbody>
-										<tr>
-											<td>{req.display_name}</td>
-											<td>{req.email}</td>
-										</tr>
-									</tbody>
-								</table>
-
-								<button
-									className={styles.primaryButton}
-									onClick={() =>
-										handleRequest(req.id, "approve")
-									}
+					{requests.length === 0 ? (
+						<p>No pending requests.</p>
+					) : (
+						<ul className={MemberGridStyles.memberList}>
+							{requests.map((req: GroupJoinRequest) => (
+								<li
+									key={req.id}
+									className={MemberGridStyles.memberItem}
+									onClick={() => {
+										setSelectedJoinRequest(req);
+										setShowJoinRequestModal(true);
+									}}
 								>
-									Approve
-								</button>
-								<button
-									className={styles.primaryButton}
-									onClick={() =>
-										handleRequest(req.id, "reject")
-									}
-								>
-									Reject
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
+									{req.display_name} ({req.email})
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
 			</div>
+
+			<OptionsOverlay
+				visible={showJoinRequestModal}
+				title="Join Request"
+				onClose={() => setShowJoinRequestModal(false)}
+			>
+				<div>
+					<button
+						className={styles.primaryButton}
+						onClick={() =>
+							handleRequest(selectedJoinRequest!.id, "approve")
+						}
+					>
+						Approve
+					</button>
+					<button
+						className={styles.primaryButton}
+						onClick={() =>
+							handleRequest(
+								selectedJoinRequest!.id,
+								"reject_reapply",
+							)
+						}
+					>
+						Reject but allow to reapply
+					</button>
+					<button
+						className={styles.primaryButton}
+						onClick={() =>
+							handleRequest(selectedJoinRequest!.id, "reject")
+						}
+					>
+						Reject
+					</button>
+				</div>
+			</OptionsOverlay>
 		</div>
 	);
 }

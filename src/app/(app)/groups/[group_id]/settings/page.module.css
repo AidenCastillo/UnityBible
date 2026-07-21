@@ -1,238 +1,243 @@
 :root {
-  --first-color: #8ecccc;
-  --second-color: #50717b;
-  --third-color: #3a4042;
-  --fourth-color: #212121;
-  --fifth-color: #e6e6e6;
+	--first-color: #8ecccc;
+	--second-color: #50717b;
+	--third-color: #3a4042;
+	--fourth-color: #212121;
+	--fifth-color: #e6e6e6;
 
-  --background: var(--fourth-color);
-  --foreground: #e6e6e6;
+	--background: var(--fourth-color);
+	--foreground: #e6e6e6;
 
-  --text-primary: var(--second-color);
-  --text-secondary: var(--second-color);
+	--text-primary: var(--second-color);
+	--text-secondary: var(--second-color);
 
-  --button-primary: var(--first-color);
-  --button-primary-hover: #7bbaba;
+	--button-primary: var(--first-color);
+	--button-primary-hover: #7bbaba;
 }
 
 /* Page Container */
 .container {
-  padding: 20px;
-  max-width: 600px;
-  margin: 0 auto;
-  font-family: system-ui, sans-serif;
-  color: var(--foreground);
+	padding: 20px;
+	padding-bottom: 80px;
+	max-width: 600px;
+	margin: 0 auto;
+	font-family: system-ui, sans-serif;
+	color: var(--foreground);
 }
 
 /* Title + Subtitle */
 .title {
-  font-size: 28px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: var(--first-color);
+	font-size: 28px;
+	font-weight: bold;
+	margin-bottom: 10px;
+	color: var(--first-color);
 }
 
 .subtitle {
-  font-size: 16px;
-  color: #bbb;
-  margin-bottom: 20px;
+	font-size: 16px;
+	color: #bbb;
+	margin-bottom: 20px;
 }
 
 .label {
-  font-size: 14px;
-  color: #aaa;
-  margin-bottom: 6px;
-  display: block;
+	font-size: 14px;
+	color: #aaa;
+	margin-bottom: 6px;
+	display: block;
 }
 
 /* Group List Section */
 .groupSection {
-  margin-bottom: 24px;
+	margin-bottom: 24px;
 }
 
 .groupList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+	list-style: none;
+	padding: 0;
+	margin: 0;
 }
 
 .groupItem {
-  margin-bottom: 10px;
+	margin-bottom: 10px;
 }
 
 .groupName {
-  display: block;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--third-color);
-  color: var(--foreground);
-  text-decoration: none;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-  transition: background 0.15s ease, transform 0.15s ease;
+	display: block;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--third-color);
+	color: var(--foreground);
+	text-decoration: none;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
 }
 
 .groupName:hover {
-  background: #2a2a2a;
-  transform: translateY(-2px);
+	background: #2a2a2a;
+	transform: translateY(-2px);
 }
 
 .noGroup {
-  color: #aaa;
-  margin-bottom: 20px;
+	color: #aaa;
+	margin-bottom: 20px;
 }
 
 /* Card Grid */
 .cardGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 20px;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-top: 20px;
 }
 
 .card {
-  display: block;
-  padding: 16px;
-  border-radius: 10px;
-  background: var(--third-color);
-  text-decoration: none;
-  color: var(--foreground);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-  transition: background 0.15s ease, transform 0.15s ease;
+	display: block;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--third-color);
+	text-decoration: none;
+	color: var(--foreground);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
 }
 
 .card:hover {
-  background: #2a2a2a;
-  transform: translateY(-2px);
+	background: #2a2a2a;
+	transform: translateY(-2px);
 }
 .input {
-  width: 100%;
-  max-width: 400px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 16px;
-  color: var(--text-primary);
-  background-color: var(--fourth-color);
+	width: 100%;
+	max-width: 400px;
+	padding: 12px 16px;
+	margin-bottom: 16px;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	font-size: 16px;
+	color: var(--text-primary);
+	background-color: var(--fourth-color);
 }
 
 .textarea {
-  width: 100%;
-  max-width: 400px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 16px;
-  color: var(--text-primary);
-  background-color: var(--fourth-color);
-  resize: vertical; /* Allow vertical resizing */
+	width: 100%;
+	max-width: 400px;
+	padding: 12px 16px;
+	margin-bottom: 16px;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	font-size: 16px;
+	color: var(--text-primary);
+	background-color: var(--fourth-color);
+	resize: vertical; /* Allow vertical resizing */
 }
 
 .primaryButton {
-  width: 100%;
-  max-width: 400px;
-  padding: 12px 16px;
-  margin-top: 8px;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--background);
-  background-color: var(--first-color);
-  cursor: pointer;
+	width: 100%;
+	max-width: 400px;
+	padding: 12px 16px;
+	margin-top: 8px;
+	border: none;
+	border-radius: 4px;
+	font-size: 16px;
+	font-weight: bold;
+	color: var(--background);
+	background-color: var(--first-color);
+	cursor: pointer;
 }
 
 .primaryButton:hover {
-  background: #7bbaba;
+	background: #7bbaba;
 }
 
 .redButton {
-  width: 100%;
-  max-width: 400px;
-  padding: 12px 16px;
-  margin-top: 8px;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--background);
-  background-color: #e74c3c; /* Red color */
-  cursor: pointer;
+	width: 100%;
+	max-width: 400px;
+	padding: 12px 16px;
+	margin-top: 8px;
+	border: none;
+	border-radius: 4px;
+	font-size: 16px;
+	font-weight: bold;
+	color: var(--background);
+	background-color: #e74c3c; /* Red color */
+	cursor: pointer;
 }
 
 .redButton:hover {
-  background: #c0392b; /* Darker red on hover */
+	background: #c0392b; /* Darker red on hover */
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .primaryButton:hover {
-    background-color: var(--button-primary-hover);
-  }
-  .redButton:hover {
-    background-color: #c0392b; /* Darker red on hover */
-  }
+	.primaryButton:hover {
+		background-color: var(--button-primary-hover);
+	}
+	.redButton:hover {
+		background-color: #c0392b; /* Darker red on hover */
+	}
 }
 
 /* Background overlay */
 .overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  z-index: 2000;
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.4);
+	z-index: 2000;
 }
 
 /* Drawer panel */
 .drawer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
 
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 20px 20px 0 0;
+	background: #ffffff;
+	padding: 20px;
+	border-radius: 20px 20px 0 0;
 
-  max-height: 60vh;
-  overflow-y: auto;
+	max-height: 60vh;
+	overflow-y: auto;
 
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+	box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* Title */
 .title {
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 16px;
-  color: #475569;
+	font-size: 1.3rem;
+	font-weight: 600;
+	margin-bottom: 16px;
+	color: #475569;
 }
 
 /* Entry */
 .entry {
-  margin-bottom: 20px;
-  color:#475569;
+	margin-bottom: 20px;
+	color: #475569;
 }
 
 .range {
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: #334155;
+	font-weight: 600;
+	margin-bottom: 6px;
+	color: #334155;
 }
 
 .text {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: #475569;
+	font-size: 0.95rem;
+	line-height: 1.6;
+	color: #475569;
 }
-  
+
 .author {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: #475569;
+	font-size: 0.95rem;
+	line-height: 1.6;
+	color: #475569;
 }
 
 /* No commentary */
 .noCommentary {
-  color: #475569;
-  font-style: italic;
+	color: #475569;
+	font-style: italic;
 }
