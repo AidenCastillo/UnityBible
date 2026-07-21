@@ -85,3 +85,10 @@ export type Prayer = {
 export type RouteContext = {
 	params: Promise<{ group_id: string }>; // Must be a Promise in Next.js 15+
 };
+
+export type Settings = {
+	display_name?: string;
+	email?: string;
+	password?: string;
+	church_name?: string;
+};

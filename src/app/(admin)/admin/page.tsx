@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
-import AdminOverlay from "./AdminOverlay";
+import OptionsOverlay from "@/components/OptionsOverlay";
 
 type User = {
 	id: string;
@@ -124,7 +124,7 @@ export default function AdminPage() {
 				</ul>
 			</div>
 
-			<AdminOverlay
+			<OptionsOverlay
 				visible={!!selectedUser}
 				title="Edit User"
 				onClose={() => setSelectedUser(null)}
@@ -175,9 +175,9 @@ export default function AdminPage() {
 						</button>
 					</>
 				)}
-			</AdminOverlay>
+			</OptionsOverlay>
 
-			<AdminOverlay
+			<OptionsOverlay
 				visible={!!selectedGroup}
 				title="Edit Group"
 				onClose={() => setSelectedGroup(null)}
@@ -228,7 +228,7 @@ export default function AdminPage() {
 						</button>
 					</>
 				)}
-			</AdminOverlay>
+			</OptionsOverlay>
 		</div>
 	);
 }

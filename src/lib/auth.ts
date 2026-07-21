@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 
+// Verify the auth token or api key and return the user id if valid, otherwise return null
 export function verifyAuth(req: Request): Promise<{ id: string } | null> {
 	const auth = req.headers.get("Authorization");
 	const apiKey = req.headers.get("X-API-Key");
