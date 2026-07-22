@@ -20,9 +20,6 @@ Surface meaningful error messages for failed login, token refresh, group actions
 
 Feature gaps / app functionality
 
-Build the actual Bible reader experience
-Add chapter/verse navigation, search, bookmarks, and reading progress.
-
 Implement prayers feature
 Support creating prayers, commenting, marking as answered, and viewing prayer history.
 Implement discussion threads
@@ -43,7 +40,6 @@ Allow users or admins to report inappropriate content and moderate abuse.
 UX / UI
 
 Replace placeholder content on the home page
-The “UnityBible” card currently links back to /; either remove it or wire it to a real feature.
 Improve responsive layout
 Make the home page and all feature pages work well on mobile, tablet, and desktop.
 Add loading skeletons and empty states

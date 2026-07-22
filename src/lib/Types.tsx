@@ -59,6 +59,15 @@ export type GroupEvent = {
 	created_at: string;
 };
 
+export type GroupPost = {
+	id: string;
+	group_id: string;
+	author_id: string;
+	author_display_name: string;
+	content: string;
+	created_at: string;
+};
+
 export enum DAY_OF_WEEK {
 	SUNDAY = 0,
 	MONDAY = 1,
