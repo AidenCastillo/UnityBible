@@ -3,20 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 import OptionsOverlay from "@/components/OptionsOverlay";
-
-type User = {
-	id: string;
-	display_name: string;
-	email: string;
-	role: string;
-};
-
-type Group = {
-	id: string;
-	name: string;
-	code: string;
-	description: string;
-};
+import { User, Group } from "@/lib/Types";
 
 export default function AdminPage() {
 	const [users, setUsers] = useState<User[]>([]);
@@ -54,6 +41,7 @@ export default function AdminPage() {
 	}
 
 	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect
 		load();
 	}, []);
 
@@ -159,12 +147,18 @@ export default function AdminPage() {
 						<input
 							className={styles.input}
 							value={selectedUser.role}
-							onChange={(e) =>
-								setSelectedUser({
-									...selectedUser,
-									role: e.target.value,
-								})
-							}
+							onChange={(e) => {
+								if (
+									e.target.value === "user" ||
+									e.target.value === "moderator" ||
+									e.target.value === "admin"
+								) {
+									setSelectedUser({
+										...selectedUser,
+										role: e.target.value,
+									});
+								}
+							}}
 						/>
 
 						<button

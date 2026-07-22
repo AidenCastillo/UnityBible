@@ -23,14 +23,14 @@ export default function CommentaryDrawer({
 	onClose: () => void;
 	book: string;
 	chapter: number;
-	verse: number;
+	verse: number | null;
 	group_id: string;
 }) {
 	const [entries, setEntries] = useState<CommentaryEntry[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
-		if (!visible || !group_id) return;
+		if (!visible || group_id === "") return;
 
 		async function load() {
 			setLoading(true);

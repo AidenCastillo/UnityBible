@@ -9,7 +9,7 @@ import type { Group, User, ReaderProfile, BibleVersionData } from "@/lib/Types";
 import { useRouter } from "next/navigation";
 import { loadUser } from "@/components/AuthProvider";
 
-interface BookData {
+type BookData = {
 	Info: {
 		Copyright: string;
 		Language: string;
@@ -17,12 +17,14 @@ interface BookData {
 		Timestamp: string;
 		Translation: string;
 	};
-	[book: string]: {
-		[chapter: string]: {
-			[verse: string]: string;
+	Chapters: {
+		[book: string]: {
+			[chapter: string]: {
+				[verse: string]: string;
+			};
 		};
 	};
-}
+};
 
 async function loadReaderProfile(): Promise<ReaderProfile> {
 	const cache = await caches.open("unitybible-cache-v1");
@@ -49,8 +51,16 @@ async function loadBibleData(version: string): Promise<BibleVersionData> {
 }
 
 async function loadBookData(version: string, book: string): Promise<BookData> {
-	const response = await fetch(`/${version}/${book}.json`);
-	return response.json();
+	const response = (await fetch(`/${version}/${book}.json`)).json();
+	// needs to restrucutre to fit the BookData type
+	const data = await response;
+	const bookData: BookData = {
+		Info: data.Info,
+		Chapters: {
+			[book]: data[book],
+		},
+	};
+	return bookData;
 }
 
 export default function Bible() {
@@ -72,7 +82,9 @@ export default function Bible() {
 	const urlVerse = searchParams.get("verse");
 
 	const params = useParams();
-	const group_id = params.group_id || null;
+	const group_id: string = Array.isArray(params.group_id)
+		? params.group_id[0]
+		: params.group_id || "";
 
 	useEffect(() => {
 		async function init() {
@@ -109,15 +121,13 @@ export default function Bible() {
 		}
 
 		init();
-	}, []);
+	}, [urlBook, urlChapter, urlVerse]);
 
 	useEffect(() => {
 		if (!readerProfile) return;
 
 		const version = readerProfile.version;
 		const book = readerProfile.currentReading.book;
-
-		setLoading(true);
 
 		Promise.all([loadBibleData(version), loadBookData(version, book)])
 			.then(([bible, book]) => {
@@ -129,7 +139,7 @@ export default function Bible() {
 				setError("Failed to load Bible text.");
 				setLoading(false);
 			});
-	}, [readerProfile?.version, readerProfile?.currentReading.book]);
+	}, [readerProfile]);
 
 	async function updateReading(book: string, chapter: number) {
 		if (!bibleData?.books[book]) {
@@ -167,7 +177,7 @@ export default function Bible() {
 
 	const bookName = readerProfile.currentReading.book;
 	const chapter = readerProfile.currentReading.chapter.toString();
-	const chapterData = bookData[bookName]?.[chapter];
+	const chapterData = bookData.Chapters[bookName]?.[chapter];
 
 	return (
 		<div>
