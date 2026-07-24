@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import styles from "../../page.module.css";
+import styles from "./page.module.css";
 
 export default function CreateGroupPage() {
 	const [name, setName] = useState("");
@@ -84,11 +84,11 @@ export default function CreateGroupPage() {
 				<input
 					name="code"
 					placeholder="Group Code"
-					className={styles.textarea}
+					className={styles.input}
 					value={groupCode}
 					onChange={(e) => setGroupCode(e.target.value)}
 				/>
-				<button type="submit" className={styles.button}>
+				<button type="submit" className={styles.primaryButton}>
 					Create Group
 				</button>
 			</form>

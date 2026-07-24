@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "../../page.module.css";
+import styles from "./page.module.css";
 
 export default function JoinGroupPage() {
 	const [groupCode, setGroupCode] = useState("");
@@ -69,7 +69,7 @@ export default function JoinGroupPage() {
 					required
 				/>
 
-				<button type="submit" className={styles.button}>
+				<button type="submit" className={styles.primaryButton}>
 					Join Group
 				</button>
 			</form>
