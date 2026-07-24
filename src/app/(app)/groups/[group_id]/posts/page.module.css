@@ -83,6 +83,7 @@
 	margin-top: 10px;
 }
 
+.settingsButton,
 .actionButton {
 	background: transparent;
 	border: none;
@@ -94,6 +95,11 @@
 	transition: background 0.15s ease;
 }
 
+.settingsButton {
+	margin-left: auto;
+}
+
+.settingsButton:hover,
 .actionButton:hover {
 	background: var(--fourth-color);
 }
@@ -161,6 +167,7 @@
 	color: var(--fourth-color);
 	border-radius: 8px;
 	margin-top: 10px;
+	border-color: var(--first-color);
 }
 
 .closeButton {
@@ -170,4 +177,15 @@
 	color: var(--first-color);
 	border-radius: 8px;
 	margin-top: 10px;
+	border-color: var(--first-color);
+}
+
+.redButton {
+	width: 100%;
+	padding: 12px;
+	background: #d9534f;
+	color: var(--fourth-color);
+	border-radius: 8px;
+	margin-top: 10px;
+	border-color: #d9534f;
 }

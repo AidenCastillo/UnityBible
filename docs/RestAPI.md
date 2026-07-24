@@ -1,8 +1,14 @@
 # Unity Bible Rest API
 
-This is the documentation for the Unity Bible Rest API.
+This is the documentation for the Unity Bible Rest API. If there are any questions or concerns, please contact.
+
+If a endpoint is missing or has incorrect information, create an issue in the GitHub repository or update the documentation and submit a pull request.
 
 ## Endpoints
+
+All endpoints are prefixed with `/api` and require authentication via a Bearer token in the `Authorization` header.
+
+API tokens will be provided to you upon request. Please contact for more information.
 
 ### Users
 
@@ -46,41 +52,40 @@ This is the documentation for the Unity Bible Rest API.
         - `members`: A list of usernames to add or remove from the group (optional).
 - `DELETE /api/groups`: Delete a group.
     - Request Body:
-        - `group_name`: The name of the group to delete (required).
+        - `group_id`: The ID of the group to delete (required).
         - `password`: The password of the user requesting the deletion (required).
-- `Get /api/groups/{group_name}/members`: Retrieve a list of members in a specific group.
+- `Get /api/groups/{group_id}/members`: Retrieve a list of members in a specific group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Query Parameters:
         - `page`: The page number for pagination (optional).
         - `limit`: The number of members to return per page (optional).
-- `POST /api/groups/{group_name}/members`: Add a member to a specific group.
+- `POST /api/groups/{group_id}/members`: Add a member to a specific group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Request Body:
         - `username`: The username of the member to add (required).
-- `DELETE /api/groups/{group_name}/members`: Remove a member from a specific group.
+- `DELETE /api/groups/{group_id}/members`: Remove a member from a specific group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Request Body:
         - `username`: The username of the member to remove (required).
-- `GET /api/groups/{group_name}/posts`: Retrieve a list of posts in a specific group.
+- `GET /api/groups/{group_id}/posts`: Retrieve a list of posts in a specific group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Query Parameters:
         - `page`: The page number for pagination (optional).
         - `limit`: The number of posts to return per page (optional).
         - `start_date`: Filter posts sent after this date (optional).
         - `end_date`: Filter posts sent before this date (optional).
         - `sender`: Filter posts sent by a specific user (optional).
-- `POST /api/groups/{group_name}/posts`: Send a post to a specific group.
+- `POST /api/groups/{group_id}/posts`: Send a post to a specific group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Request Body:
-        - `display_name`: The username of the sender (required).
         - `content`: The content of the post (required).
-- `DELETE /api/groups/{group_name}/posts`: Delete a post from a specific group.
+- `DELETE /api/groups/{group_id}/posts`: Delete a post from a specific group. Must be the sender of the post or an admin of the group.
     - Path Parameters:
-        - `group_name`: The name of the group (required).
+        - `group_id`: The ID of the group (required).
     - Request Body:
-        - `id`: The ID of the post to delete (required).
+        - `post_id`: The ID of the post to delete (required).

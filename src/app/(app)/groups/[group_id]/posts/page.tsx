@@ -4,6 +4,8 @@ import { GroupPost, Group, User } from "@/lib/Types";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
+import { Icon } from "@iconify/react";
+import OptionsOverlay from "@/components/OptionsOverlay";
 
 export default function GroupPostsPage() {
 	const params = useParams();
@@ -14,6 +16,8 @@ export default function GroupPostsPage() {
 	const [user, setUser] = useState<User | null>(null);
 	const [composerOpen, setComposerOpen] = useState(false);
 	const [newPost, setNewPost] = useState("");
+	const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+	const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
 	const [loading, setLoading] = useState(true);
 
 	function handleCreatePost() {
@@ -93,34 +97,67 @@ export default function GroupPostsPage() {
 				✎
 			</button>
 
-			{composerOpen && (
-				<div className={styles.overlay}>
-					<div className={styles.modal}>
-						<h2>Create Post</h2>
+			<OptionsOverlay
+				visible={composerOpen}
+				title="Create Post"
+				onClose={() => setComposerOpen(false)}
+			>
+				<textarea
+					className={styles.textarea}
+					placeholder="Write something..."
+					value={newPost}
+					onChange={(e) => setNewPost(e.target.value)}
+				/>
 
-						<textarea
-							className={styles.textarea}
-							placeholder="Write something..."
-							value={newPost}
-							onChange={(e) => setNewPost(e.target.value)}
-						/>
+				<button
+					className={styles.primaryButton}
+					onClick={handleCreatePost}
+				>
+					Post
+				</button>
 
-						<button
-							className={styles.primaryButton}
-							onClick={handleCreatePost}
-						>
-							Post
-						</button>
+				<button
+					className={styles.closeButton}
+					onClick={() => setComposerOpen(false)}
+				>
+					Cancel
+				</button>
+			</OptionsOverlay>
 
-						<button
-							className={styles.closeButton}
-							onClick={() => setComposerOpen(false)}
-						>
-							Cancel
-						</button>
-					</div>
-				</div>
-			)}
+			<OptionsOverlay
+				visible={settingsMenuOpen}
+				title="Post Settings"
+				onClose={() => setSettingsMenuOpen(false)}
+			>
+				<button
+					className={styles.redButton}
+					onClick={async () => {
+						const res = await fetch(
+							`/api/groups/${groupId}/posts`,
+							{
+								method: "DELETE",
+								headers: {
+									"Content-Type": "application/json",
+									Authorization: `Bearer ${localStorage.getItem("token")}`,
+								},
+								body: JSON.stringify({
+									post_id: selectedPostId,
+								}),
+							},
+						);
+						if (res.ok) {
+							setPosts(
+								posts.filter(
+									(post) => post.id !== selectedPostId,
+								),
+							);
+							setSettingsMenuOpen(false);
+						}
+					}}
+				>
+					Delete
+				</button>
+			</OptionsOverlay>
 
 			<div className={styles.feed}>
 				{posts.length === 0 ? (
@@ -140,6 +177,16 @@ export default function GroupPostsPage() {
 										).toLocaleString()}
 									</p>
 								</div>
+								{/* Opens the settings screen to handle messages */}
+								<button
+									className={styles.settingsButton}
+									onClick={() => {
+										setSelectedPostId(post.id);
+										setSettingsMenuOpen(true);
+									}}
+								>
+									<Icon icon="material-symbols:settings-outline" />
+								</button>
 							</div>
 
 							<p className={styles.postContent}>{post.content}</p>

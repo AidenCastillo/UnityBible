@@ -8,7 +8,7 @@
 	--background: var(--fourth-color);
 	--foreground: #e6e6e6;
 
-	--text-primary: var(--second-color);
+	--text-primary: var(--fifth-color);
 	--text-secondary: var(--second-color);
 
 	--button-primary: var(--first-color);
@@ -117,7 +117,7 @@
 	border: 1px solid #ccc;
 	border-radius: 4px;
 	font-size: 16px;
-	color: var(--text-primary);
+	color: var(--text-secondary);
 	background-color: var(--fourth-color);
 }
 
@@ -129,7 +129,7 @@
 	border: 1px solid #ccc;
 	border-radius: 4px;
 	font-size: 16px;
-	color: var(--text-primary);
+	color: var(--text-secondary);
 	background-color: var(--fourth-color);
 	resize: vertical; /* Allow vertical resizing */
 }
@@ -215,7 +215,7 @@
 /* Entry */
 .entry {
 	margin-bottom: 20px;
-	color: #475569;
+	color: var(--text-primary);
 }
 
 .range {
