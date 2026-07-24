@@ -6,6 +6,19 @@ When groups come together to meet, topics are often lost in the shuffle. Unity B
 
 Groups also come with member roles, management, and permissions, so that group leaders can manage their members and content effectively.
 
+## Features
+
+- User authentication and registration
+- Bible reading and study tools
+- Group management with member roles and permissions
+- Prayer requests and discussion forums
+- Responsive design for mobile and desktop devices
+- Integration with external Bible resources
+
+## API Documentation
+
+View the full API documentation for Unity Bible at [docs/RestAPI.md](docs/RestAPI.md).
+
 ## Getting Started
 
 Postgres is required to run this project. Please ensure you have Postgres installed and running on your machine. You can download it from [here](https://www.postgresql.org/download/).
