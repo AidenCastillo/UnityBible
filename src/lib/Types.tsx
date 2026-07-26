@@ -85,10 +85,12 @@ export type RecurringGroupEvent = GroupEvent & {
 
 export type Prayer = {
 	id: string;
-	user_id: string;
 	group_id: string;
-	text: string;
+	author_id: string;
+	author_display_name: string; // Optional, can be null for anonymous prayers
+	content: string;
 	created_at: string;
+	type: number; // Bitwise flags for prayer attributes (e.g., answered, urgent)
 };
 
 export type RouteContext = {

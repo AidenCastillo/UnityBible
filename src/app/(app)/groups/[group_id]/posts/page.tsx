@@ -66,6 +66,7 @@ export default function GroupPostsPage() {
 			if (res.ok) setUser(await res.json());
 		}
 		fetchUser();
+		console.log("Fetching user data for user ID:", user?.id);
 	}, []);
 
 	/* Load posts */
