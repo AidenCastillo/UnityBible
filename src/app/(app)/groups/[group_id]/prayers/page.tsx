@@ -156,14 +156,16 @@ export default function PrayerPage() {
 						<div key={prayer.id} className={styles.postCard}>
 							<div className={styles.postHeader}>
 								<div className={styles.avatar}></div>
-								<p className={styles.authorName}>
-									{prayer.author_display_name}
-								</p>
-								<p className={styles.timestamp}>
-									{new Date(
-										prayer.created_at,
-									).toLocaleString()}
-								</p>
+								<div>
+									<p className={styles.authorName}>
+										{prayer.author_display_name}
+									</p>
+									<p className={styles.timestamp}>
+										{new Date(
+											prayer.created_at,
+										).toLocaleString()}
+									</p>
+								</div>
 							</div>
 							<p className={styles.postContent}>
 								{prayer.content}
