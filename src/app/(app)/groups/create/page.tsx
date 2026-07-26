@@ -54,7 +54,7 @@ export default function CreateGroupPage() {
 			setGroupCode("");
 
 			// redirect to the group page
-			window.location.href = "/groups/" + data.groupId;
+			window.location.href = "/groups";
 		}
 	}
 
@@ -92,6 +92,8 @@ export default function CreateGroupPage() {
 					Create Group
 				</button>
 			</form>
+
+			{message && <p className={styles.message}>{message}</p>}
 		</div>
 	);
 }

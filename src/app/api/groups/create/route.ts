@@ -47,10 +47,10 @@ export async function POST(req: Request) {
 	}
 
 	const group = await db.query(
-		`INSERT INTO groups (name, created_at, settings, code, description, id)
-         VALUES ($1, $2, $3, $4, $5, $6)
+		`INSERT INTO groups (name, created_at, settings, code, description, id, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING *`,
-		[name, new Date(), settings, code, description, id],
+		[name, new Date(), settings, code, description, id, user.id],
 	);
 
 	if (!group.rows[0]) {

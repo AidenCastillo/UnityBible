@@ -11,6 +11,7 @@ export default function GroupList() {
 	const [groups, setGroups] = useState<Group[]>([]);
 	const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 	const [showSettings, setShowSettings] = useState(false);
+	const [message, setMessage] = useState("");
 
 	async function leaveGroup(groupId: string) {
 		const token = localStorage.getItem("token");
@@ -26,12 +27,15 @@ export default function GroupList() {
 				Authorization: `Bearer ${token}`,
 			},
 		});
+		const data = await res.json();
 
 		if (!res.ok) {
+			setMessage(data.error || "Failed to leave group");
 			console.error("Failed to leave group");
 			return;
 		}
 
+		setMessage(data.message);
 		setGroups((prevGroups) =>
 			prevGroups.filter((group) => group.id !== groupId),
 		);
@@ -95,6 +99,7 @@ export default function GroupList() {
 						title="Group Settings"
 						onClose={() => setShowSettings(false)}
 					>
+						{message && <p className={styles.message}>{message}</p>}
 						<button
 							className={styles.leaveButton}
 							onClick={() =>
