@@ -2,72 +2,120 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { RouteContext } from "@/lib/Types";
+import { RRule, rrulestr } from "rrule";
+
+/* ---------------------------------------------
+   Recurrence Expansion
+--------------------------------------------- */
+function expandRecurring(event, startRange, endRange) {
+	if (!event.recurrence_rule) return [];
+
+	const rule = rrulestr(event.recurrence_rule, {
+		dtstart: new Date(event.start_time),
+	});
+
+	const dates = rule.between(startRange, endRange);
+
+	return dates.map((date) => ({
+		...event,
+		instance_id: `${event.id}_${date.toISOString()}`,
+		start_time: date.toISOString(),
+		end_time: new Date(
+			date.getTime() +
+				(new Date(event.end_time).getTime() -
+					new Date(event.start_time).getTime()),
+		).toISOString(),
+		recurring: true,
+	}));
+}
 
 export async function GET(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
-
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
 	const { group_id: guid } = await context.params;
 
-	const { searchParams } = new URL(req.url);
+	// Validate membership
+	const membershipRes = await db.query(
+		`SELECT * FROM group_members WHERE group_id = $1 AND user_id = $2`,
+		[guid, user.id],
+	);
 
+	if (membershipRes.rows.length === 0) {
+		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+	}
+
+	// Parse query params
+	const { searchParams } = new URL(req.url);
 	const startDate = searchParams.get("start_date");
 	const endDate = searchParams.get("end_date");
 
-	const eventsRes = await db.query(
-		`SELECT e.id, e.title, e.description, e.start_time, e.end_time
-         FROM group_events e
-            JOIN group_members gm ON e.group_id = gm.group_id
-            WHERE gm.user_id = $1 AND e.group_id = $2
-            AND e.start_time >= $3 AND e.end_time <= $4`,
-		[user.id, guid, startDate, endDate],
+	if (!startDate || !endDate) {
+		return NextResponse.json(
+			{ error: "Missing required query parameters" },
+			{ status: 400 },
+		);
+	}
+
+	const startRange = new Date(startDate);
+	const endRange = new Date(endDate);
+
+	/* Fetch all events for the group */
+	const events = await db.query(
+		`SELECT * FROM group_events WHERE group_id = $1`,
+		[guid],
 	);
 
-	return NextResponse.json({ events: eventsRes.rows });
+	const finalEvents = [];
+
+	for (const event of events.rows) {
+		if (event.recurrence_rule) {
+			// Expand recurring events
+			finalEvents.push(...expandRecurring(event, startRange, endRange));
+		} else {
+			// Single event
+			const start = new Date(event.start_time);
+			const end = new Date(event.end_time);
+
+			if (start >= startRange && end <= endRange) {
+				finalEvents.push(event);
+			}
+		}
+	}
+
+	return NextResponse.json(finalEvents);
 }
 
-// POST /api/groups/[group_id]/events body: { title, description, start_time, end_time }
 export async function POST(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
-
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
 	const { group_id: guid } = await context.params;
 
-	const { title, description, start_time, end_time } = await req.json();
+	const {
+		title,
+		description,
+		start_time,
+		end_time,
+		location,
+		recurrence_rule,
+	} = await req.json();
 
-	// sanitize input
-	if (!title || !description || !start_time || !end_time) {
+	if (!title || !start_time || !end_time) {
 		return NextResponse.json(
 			{ error: "Missing required fields" },
 			{ status: 400 },
 		);
 	}
 
-	console.log(
-		"Creating event for user:",
-		user.id,
-		"and group:",
-		guid,
-		"with title:",
-		title,
-		"and description:",
-		description,
-		"from:",
-		start_time,
-		"to:",
-		end_time,
-	);
-
-	// Check if user is admin of the group
+	// Check admin role
 	const groupRes = await db.query(
 		`SELECT gm.role FROM group_members gm
-         WHERE gm.user_id = $1 AND gm.group_id = $2`,
+     WHERE gm.user_id = $1 AND gm.group_id = $2`,
 		[user.id, guid],
 	);
 
@@ -75,19 +123,23 @@ export async function POST(req: NextRequest, context: RouteContext) {
 		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 	}
 
+	// Insert event
 	const insertRes = await db.query(
-		`INSERT INTO group_events (id, group_id, title, created_by, description, start_time, end_time, location, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+		`INSERT INTO group_events 
+      (id, group_id, created_by, title, description, start_time, end_time, location, recurrence_rule, created_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+     RETURNING *`,
 		[
 			crypto.randomUUID(),
 			guid,
-			title,
 			user.id,
-			description,
+			title,
+			description || "",
 			start_time,
 			end_time,
-			null, // location
-			new Date(), // created_at
+			location || null,
+			recurrence_rule || null,
+			new Date(),
 		],
 	);
 

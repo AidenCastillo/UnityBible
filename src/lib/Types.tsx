@@ -56,6 +56,7 @@ export type GroupEvent = {
 	description: string;
 	start_time: string;
 	end_time: string;
+	location?: string;
 	created_at: string;
 };
 
