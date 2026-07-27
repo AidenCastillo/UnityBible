@@ -1,0 +1,171 @@
+:root {
+	--first-color: #8ecccc;
+	--second-color: #50717b;
+	--third-color: #3a4042;
+	--fourth-color: #212121;
+
+	--background: var(--fourth-color);
+	--foreground: #e6e6e6;
+}
+
+.container {
+	padding: 20px;
+	max-width: 800px;
+	margin: 0 auto;
+	color: var(--foreground);
+}
+
+.title {
+	font-size: 28px;
+	font-weight: bold;
+	color: var(--first-color);
+}
+
+.subtitle {
+	color: #bbb;
+	margin-bottom: 20px;
+}
+
+/* Browser Box */
+.browserBox {
+	background: var(--third-color);
+	border-radius: 12px;
+	padding: 16px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Breadcrumb */
+.breadcrumb {
+	margin-bottom: 12px;
+	font-size: 14px;
+	color: var(--first-color);
+}
+
+.breadcrumbItem {
+	cursor: pointer;
+}
+
+.breadcrumbItem:hover {
+	text-decoration: underline;
+}
+
+/* File Area */
+.fileArea {
+	max-height: 500px;
+	overflow-y: auto;
+	padding-right: 6px;
+}
+
+.fileRow {
+	display: flex;
+	align-items: center;
+	background: var(--fourth-color);
+	padding: 12px;
+	border-radius: 10px;
+	margin-bottom: 10px;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.fileRow:hover {
+	background: #1a1a1a;
+}
+
+.fileIcon {
+	font-size: 28px;
+	margin-right: 12px;
+}
+
+.fileInfo {
+	flex: 1;
+}
+
+.fileName {
+	font-weight: 600;
+	color: var(--first-color);
+}
+
+.fileMeta {
+	font-size: 12px;
+	color: #aaa;
+}
+
+.fileActions {
+	display: flex;
+	gap: 8px;
+}
+
+.actionButton {
+	background: transparent;
+	border: none;
+	color: var(--first-color);
+	cursor: pointer;
+	padding: 6px 8px;
+	border-radius: 6px;
+}
+
+.actionButton:hover {
+	background: var(--third-color);
+}
+
+/* Floating Upload Button */
+.fab {
+	position: fixed;
+	bottom: 80px;
+	right: 20px;
+	width: 56px;
+	height: 56px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	border-radius: 50%;
+	border: none;
+	font-size: 1.6rem;
+	cursor: pointer;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Modal */
+.overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.6);
+	backdrop-filter: blur(4px);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 2000;
+}
+
+.modal {
+	background: var(--third-color);
+	padding: 20px;
+	border-radius: 12px;
+	width: 90%;
+	max-width: 500px;
+}
+
+.fileInput {
+	width: 100%;
+	margin-top: 10px;
+	margin-bottom: 12px;
+}
+
+.primaryButton {
+	width: 100%;
+	padding: 12px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	border-radius: 8px;
+	border: none;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.closeButton {
+	width: 100%;
+	padding: 12px;
+	background: transparent;
+	color: var(--first-color);
+	border-radius: 8px;
+	margin-top: 10px;
+}
