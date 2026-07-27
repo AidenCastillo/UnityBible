@@ -3,7 +3,7 @@ name: Enhancement
 about: Suggest an idea for this project
 title: "[ENHANCEMENT]"
 labels: enchancement
-assignees: 
+assignees: ''
 
 ---
 
