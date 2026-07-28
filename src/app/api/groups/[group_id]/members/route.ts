@@ -29,6 +29,8 @@ export async function GET(req: NextRequest, context: RouteContext) {
 	return NextResponse.json(membersRes.rows);
 }
 
+// Add a new member to the group
+// body: { userId: string, role: "admin" | "member" }
 export async function POST(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
 

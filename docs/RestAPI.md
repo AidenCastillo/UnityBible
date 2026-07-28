@@ -64,12 +64,19 @@ API tokens will be provided to you upon request. Please contact for more informa
     - Path Parameters:
         - `group_id`: The ID of the group (required).
     - Request Body:
-        - `username`: The username of the member to add (required).
+        - `userId`: The ID of the member to add (required).
+        - `role`: The role of the member in the group, either "admin" or "member" (required).
+- `PATCH /api/groups/{group_id}/members`: Update a member's role in a specific group.
+    - Path Parameters:
+        - `group_id`: The ID of the group (required).
+    - Request Body:
+        - `userId`: The ID of the member to update (required).
+        - `role`: The new role of the member in the group, either "admin" or "member" (required).
 - `DELETE /api/groups/{group_id}/members`: Remove a member from a specific group.
     - Path Parameters:
         - `group_id`: The ID of the group (required).
     - Request Body:
-        - `username`: The username of the member to remove (required).
+        - `userId`: The ID of the member to remove (required).
 - `GET /api/groups/{group_id}/posts`: Retrieve a list of posts in a specific group.
     - Path Parameters:
         - `group_id`: The ID of the group (required).
