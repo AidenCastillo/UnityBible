@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { Group, GroupMember } from "@/lib/Types";
 import { loadUser } from "@/components/AuthProvider";
 import MemberGrid from "./MemberGrid";
+import RequestsGrid from "./RequestsGrid";
 
 import styles from "./page.module.css";
 export default function GroupMembersPage() {
@@ -56,6 +57,10 @@ export default function GroupMembersPage() {
 
 			<div className={styles.cardGrid}>
 				<MemberGrid group={group} current_user={member} />
+			</div>
+
+			<div className={styles.cardGrid}>
+				<RequestsGrid group={group} current_user={member} />
 			</div>
 		</div>
 	);

@@ -61,7 +61,14 @@ export default function GroupList() {
 	return (
 		<div>
 			{groups.length === 0 ? (
-				<p>You are not a member of any groups.</p>
+				<div>
+					<p>You are not a member of any groups.</p>
+					<p>
+						If you have applied to join a group, it will appear here
+						once approved. Please give time for your group leader to
+						review your application.
+					</p>
+				</div>
 			) : (
 				<div>
 					<ul className={styles.groupList}>

@@ -43,6 +43,8 @@ export type GroupMember = {
 
 export interface GroupJoinRequest {
 	id: string;
+	display_name: string;
+	email: string;
 	user_id: string;
 	group_id: string;
 	status: "pending" | "approved" | "rejected";

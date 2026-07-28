@@ -50,6 +50,30 @@ export default function MemberGrid({
 		);
 	}
 
+	async function handleRemoveMember(memberId: string) {
+		if (!group) return;
+
+		const res = await fetch(`/api/groups/${group.id}/members`, {
+			method: "DELETE",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${localStorage.getItem("token")}`,
+			},
+			body: JSON.stringify({ userId: memberId }),
+		});
+
+		if (!res.ok) {
+			setMessage("Failed to remove member. Please try again.");
+			console.error("Failed to remove member:", await res.json());
+			return;
+		}
+		// Update the members state to reflect the change
+		setMessage("Successfully removed member.");
+		setMembers((prevMembers) =>
+			prevMembers.filter((member) => member.id !== memberId),
+		);
+	}
+
 	useEffect(() => {
 		async function fetchMembers() {
 			if (!group) return;
@@ -136,6 +160,15 @@ export default function MemberGrid({
 						}}
 					>
 						Demote to Member
+					</button>
+					<button
+						className={styles.primaryButton}
+						onClick={() => {
+							handleRemoveMember(selectedMember!.id);
+							setShowMemberOptions(false);
+						}}
+					>
+						Remove Member
 					</button>
 				</div>
 			</OptionsOverlay>

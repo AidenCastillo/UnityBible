@@ -31,13 +31,9 @@ export default function GroupSettingsPage() {
 
 	const [newName, setNewName] = useState("");
 	const [newCode, setNewCode] = useState("");
-	const [requests, setRequests] = useState<GroupJoinRequest[]>([]);
 	const [newDescription, setNewDescription] = useState("");
 
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
-	const [selectedJoinRequest, setSelectedJoinRequest] =
-		useState<GroupJoinRequest | null>(null);
-	const [showJoinRequestModal, setShowJoinRequestModal] = useState(false);
 
 	async function load() {
 		const userData = await loadUser();
@@ -71,16 +67,6 @@ export default function GroupSettingsPage() {
 					break;
 				}
 			}
-		}
-
-		// Fetch join requests
-		const reqRes = await fetch(`/api/groups/${groupId}/requests`, {
-			headers: { Authorization: `Bearer ${token}` },
-		});
-		if (reqRes.ok) {
-			const reqData = await reqRes.json();
-			console.log("Join requests:", reqData);
-			setRequests(reqData);
 		}
 
 		setLoading(false);
@@ -145,31 +131,6 @@ export default function GroupSettingsPage() {
 			alert("Group description updated!");
 		} else {
 			alert("Failed to update description.");
-		}
-		await load(); // Refresh group data
-	}
-
-	// Approve / reject join requests
-	async function handleRequest(
-		id: string,
-		action: "approve" | "reject" | "reject_reapply",
-	) {
-		const token = localStorage.getItem("token");
-		const res = await fetch(
-			`/api/groups/${groupId}/requests?id=${id}&action=${action}`,
-			{
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		if (res.ok) {
-			setRequests((req) => req.filter((r) => r.id !== id));
-		} else {
-			alert("Failed to update request.");
 		}
 		await load(); // Refresh group data
 	}
@@ -244,72 +205,6 @@ export default function GroupSettingsPage() {
 				user={selectedUser}
 				onClose={() => setSelectedUser(null)}
 			/>
-
-			<div className={styles.section}>
-				<div className={MemberGridStyles.memberGrid}>
-					<h2 className={MemberGridStyles.memberGridTitle}>
-						Join Requests
-					</h2>
-					<p>Click on a request to approve or reject it.</p>
-
-					{requests.length === 0 ? (
-						<p>No pending requests.</p>
-					) : (
-						<ul className={MemberGridStyles.memberList}>
-							{requests.map((req: GroupJoinRequest) => (
-								<li
-									key={req.id}
-									className={MemberGridStyles.memberItem}
-									onClick={() => {
-										setSelectedJoinRequest(req);
-										setShowJoinRequestModal(true);
-									}}
-								>
-									{req.display_name} ({req.email})
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
-			</div>
-
-			<OptionsOverlay
-				visible={showJoinRequestModal}
-				title="Join Request"
-				onClose={() => setShowJoinRequestModal(false)}
-			>
-				<div>
-					<button
-						className={styles.primaryButton}
-						onClick={() =>
-							handleRequest(selectedJoinRequest!.id, "approve")
-						}
-					>
-						Approve
-					</button>
-					<button
-						className={styles.primaryButton}
-						onClick={() => {
-							handleRequest(
-								selectedJoinRequest!.id,
-								"reject_reapply",
-							);
-							setShowJoinRequestModal(false);
-						}}
-					>
-						Reject but allow to reapply
-					</button>
-					<button
-						className={styles.primaryButton}
-						onClick={() => {
-							handleRequest(selectedJoinRequest!.id, "reject");
-							setShowJoinRequestModal(false);
-						}}
-					>
-						Reject
-					</button>
-				</div>
-			</OptionsOverlay>
 		</div>
 	);
 }

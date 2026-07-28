@@ -35,6 +35,10 @@
 	border-bottom: 1px solid #444;
 	color: var(--first-color);
 }
+.memberItem:hover {
+	background-color: #444;
+	cursor: pointer;
+}
 
 .container {
 	display: flex;
@@ -54,6 +58,9 @@
 	border: none;
 	font-weight: bold;
 	cursor: pointer;
+}
+.primaryButton:hover {
+	background: var(--second-color);
 }
 
 .messageContainer {
