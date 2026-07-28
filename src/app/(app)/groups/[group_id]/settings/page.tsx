@@ -250,6 +250,7 @@ export default function GroupSettingsPage() {
 					<h2 className={MemberGridStyles.memberGridTitle}>
 						Join Requests
 					</h2>
+					<p>Click on a request to approve or reject it.</p>
 
 					{requests.length === 0 ? (
 						<p>No pending requests.</p>
@@ -288,20 +289,22 @@ export default function GroupSettingsPage() {
 					</button>
 					<button
 						className={styles.primaryButton}
-						onClick={() =>
+						onClick={() => {
 							handleRequest(
 								selectedJoinRequest!.id,
 								"reject_reapply",
-							)
-						}
+							);
+							setShowJoinRequestModal(false);
+						}}
 					>
 						Reject but allow to reapply
 					</button>
 					<button
 						className={styles.primaryButton}
-						onClick={() =>
-							handleRequest(selectedJoinRequest!.id, "reject")
-						}
+						onClick={() => {
+							handleRequest(selectedJoinRequest!.id, "reject");
+							setShowJoinRequestModal(false);
+						}}
 					>
 						Reject
 					</button>

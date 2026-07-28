@@ -4,9 +4,6 @@ import { db } from "@/lib/db";
 import { RouteContext } from "@/lib/Types";
 import { RRule, rrulestr } from "rrule";
 
-/* ---------------------------------------------
-   Recurrence Expansion
---------------------------------------------- */
 function expandRecurring(event, startRange, endRange) {
 	if (!event.recurrence_rule) return [];
 
