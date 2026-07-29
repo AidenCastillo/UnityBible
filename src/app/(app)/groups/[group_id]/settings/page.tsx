@@ -1,29 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import styles from "./page.module.css";
 import MemberGridStyles from "../members/MemberGrid.module.css";
-import { User } from "@/lib/Types";
+import { Group, User } from "@/lib/Types";
 import UserDetailsModal from "./UserDetailsModal";
 import { loadUser } from "@/components/AuthProvider";
-import OptionsOverlay from "@/components/OptionsOverlay";
-
-interface GroupJoinRequest {
-	id: string;
-	display_name: string;
-	email: string;
-	user_id: string;
-	group_id: string;
-	status: "pending" | "approved" | "rejected";
-	created_at: string;
-}
 
 export default function GroupSettingsPage() {
 	const params = useParams();
 	const groupId = params.group_id;
 
-	const [group, setGroup] = useState(null);
+	const [group, setGroup] = useState<Group | null>(null);
 	const [members, setMembers] = useState<User[]>([]);
 	const [user, setUser] = useState<User | null>(null);
 	const [isAdmin, setIsAdmin] = useState(false);
@@ -35,7 +24,18 @@ export default function GroupSettingsPage() {
 
 	const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-	async function load() {
+	const isMounted = useRef(true);
+
+	// Track mounted state on mount/unmount
+	useEffect(() => {
+		isMounted.current = true;
+		return () => {
+			isMounted.current = false;
+		};
+	}, []);
+
+	// callback
+	const load = useCallback(async () => {
 		const userData = await loadUser();
 		if (!userData) {
 			setLoading(false);
@@ -43,7 +43,9 @@ export default function GroupSettingsPage() {
 		}
 		setUser(userData);
 		if (userData.group) {
-			const groupData = userData.group.find((g) => g.id === groupId);
+			const groupData = userData.group.find(
+				(g: Group) => g.id === groupId,
+			);
 			if (groupData) {
 				setGroup(groupData);
 				setNewName(groupData.name);
@@ -68,13 +70,18 @@ export default function GroupSettingsPage() {
 				}
 			}
 		}
+		if (isMounted.current) {
+			setLoading(false);
+		}
+	}, [groupId]);
 
-		setLoading(false);
-	}
 	// Load group + user
 	useEffect(() => {
-		load();
-	}, [groupId, selectedUser]);
+		// function fetchData() {
+		// 	load();
+		// }
+		// fetchData();
+	}, [load]);
 
 	// Update group name
 	async function updateName() {
@@ -92,7 +99,9 @@ export default function GroupSettingsPage() {
 		} else {
 			alert("Failed to update name.");
 		}
-		await load(); // Refresh group data
+		if (isMounted.current) {
+			await load(); // Refresh group data
+		}
 	}
 
 	// Update group code
@@ -111,7 +120,9 @@ export default function GroupSettingsPage() {
 		} else {
 			alert("Failed to update code.");
 		}
-		await load(); // Refresh group data
+		if (isMounted.current) {
+			await load(); // Refresh group data
+		}
 	}
 
 	async function updateDescription() {
@@ -132,7 +143,9 @@ export default function GroupSettingsPage() {
 		} else {
 			alert("Failed to update description.");
 		}
-		await load(); // Refresh group data
+		if (isMounted.current) {
+			await load(); // Refresh group data
+		}
 	}
 
 	if (loading) return <p>Loading...</p>;
@@ -211,7 +224,7 @@ export default function GroupSettingsPage() {
 					</h2>
 					<p>Click on a member to view details.</p>
 					<ul className={MemberGridStyles.memberList}>
-						{members.map((member: any) => (
+						{members.map((member: User) => (
 							<li
 								key={member.id}
 								className={MemberGridStyles.memberItem}

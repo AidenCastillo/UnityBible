@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { RouteContext } from "@/lib/Types";
+import { RouteContext, RecurringGroupEvent } from "@/lib/Types";
 import { RRule, rrulestr } from "rrule";
 
-function expandRecurring(event, startRange, endRange) {
+// type Event = {
+// 	id: string;
+// 	group_id: string;
+// 	created_by: string;
+// 	title: string;
+// 	description: string;
+// 	start_time: string;
+// 	end_time: string;
+// 	location?: string;
+// 	recurrence_rule?: string;
+// 	created_at: string;
+// };
+
+function expandRecurring(
+	event: RecurringGroupEvent,
+	startRange: Date,
+	endRange: Date,
+): RecurringGroupEvent[] {
 	if (!event.recurrence_rule) return [];
 
 	const rule = rrulestr(event.recurrence_rule, {

@@ -20,7 +20,7 @@ export default function GroupEventsPage() {
 
 			if (userData.group) {
 				const groupData = userData.group.find(
-					(g) => g.id === params.group_id,
+					(g: Group) => g.id === params.group_id,
 				);
 				if (groupData) {
 					setGroup(groupData);

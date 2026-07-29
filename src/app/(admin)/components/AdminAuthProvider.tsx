@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useState } from "react";
 import { useEffect } from "react";
@@ -7,47 +7,53 @@ import { useRouter } from "next/navigation";
 import { Role, ROLE_PERMISSIONS } from "./permissions";
 import { redirect } from "next/navigation";
 
-export default function AdminAuthProvider({ children }: { children: React.ReactNode }) {
-    const [loading, setLoading] = useState(true);
-    const router = useRouter();
+export default function AdminAuthProvider({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	const [loading, setLoading] = useState(true);
+	const router = useRouter();
+	const developmentMode = process.env.NODE_ENV === "development";
+	useEffect(() => {
+		async function checkAdminAuth() {
+			const token = localStorage.getItem("token");
 
-    useEffect(() => {
-        async function checkAdminAuth() {
-            const token = localStorage.getItem("token");
+			if (!token) {
+				router.replace("/login");
+				return;
+			}
 
-            if (!token) {
-                router.replace("/login");
-                return;
-            }
+			const res = await fetch("/api/auth/me", {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
 
-            const res = await fetch("/api/auth/me", {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
+			if (!res.ok) {
+				localStorage.removeItem("token");
+				router.replace("/login");
+				return;
+			}
 
-            if (!res.ok) {
-                localStorage.removeItem("token");
-                router.replace("/login");
-                return;
-            }
+			const userData = await res.json();
 
-            const userData = await res.json();
+			const userRole: Role | null = userData.role;
+			console.log("User role:", userRole);
+			if (
+				!userRole ||
+				!ROLE_PERMISSIONS[userRole].includes("view:dashboard")
+			) {
+				router.replace("/login");
+				return;
+			}
 
-            const userRole: Role | null = userData.role;
-            console.log("User role:", userRole);
-            if (!userRole || !ROLE_PERMISSIONS[userRole].includes('view:dashboard')) {
-                router.replace("/login");
-                return;
-            }
+			setLoading(false);
+		}
 
-            setLoading(false);
-        }
+		checkAdminAuth();
+	}, [router]);
+	if (loading || !developmentMode) return null;
 
-        checkAdminAuth();
-    }, [router]);
-
-    if (loading) return null;
-
-    return <>{children}</>;
+	return <>{children}</>;
 }

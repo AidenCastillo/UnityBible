@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import styles from "./page.module.css";
 
@@ -25,8 +25,19 @@ export default function GroupResourcesPage() {
 
 	const [uploadOpen, setUploadOpen] = useState(false);
 	const [newFile, setNewFile] = useState<File | null>(null);
+	const [loading, setLoading] = useState(true);
 
-	async function load() {
+	const isMounted = useRef(true);
+
+	// Track mounted state on mount/unmount
+	useEffect(() => {
+		isMounted.current = true;
+		return () => {
+			isMounted.current = false;
+		};
+	}, []);
+
+	const load = useCallback(async () => {
 		const res = await fetch(
 			`/api/groups/${groupId}/resources?parent=${currentFolder || ""}`,
 			{
@@ -40,11 +51,17 @@ export default function GroupResourcesPage() {
 			const data = await res.json();
 			setFiles(data);
 		}
-	}
+		if (isMounted.current) {
+			setLoading(false);
+		}
+	}, [currentFolder, groupId]);
 
 	useEffect(() => {
-		load();
-	}, [currentFolder]);
+		function fetchData() {
+			load();
+		}
+		fetchData();
+	}, [load]);
 
 	function openFolder(folder: ResourceFile) {
 		setCurrentFolder(folder.id);
@@ -79,6 +96,8 @@ export default function GroupResourcesPage() {
 		setNewFile(null);
 		load();
 	}
+
+	if (loading) return <p>Loading...</p>;
 
 	return (
 		<div className={styles.container}>

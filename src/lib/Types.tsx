@@ -82,7 +82,7 @@ export enum DAY_OF_WEEK {
 }
 
 export type RecurringGroupEvent = GroupEvent & {
-	frequency: "daily" | "weekly" | "biweekly" | "monthly" | "yearly";
+	recurrence_rule: "daily" | "weekly" | "biweekly" | "monthly" | "yearly";
 	days_of_week?: DAY_OF_WEEK[]; // For weekly or biweekly events
 };
 

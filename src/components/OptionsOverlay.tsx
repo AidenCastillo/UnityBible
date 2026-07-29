@@ -2,7 +2,17 @@
 
 import styles from "./overlay.module.css";
 
-export default function OptionsOverlay({ visible, title, children, onClose }) {
+export default function OptionsOverlay({
+	visible,
+	title,
+	children,
+	onClose,
+}: {
+	visible: boolean;
+	title: string;
+	children: React.ReactNode;
+	onClose: () => void;
+}) {
 	if (!visible) return null;
 
 	return (

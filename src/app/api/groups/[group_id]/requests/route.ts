@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { GroupJoinRequest, RouteContext } from "@/lib/Types";
 
-export async function GET(
-	req: NextRequest,
-	context: { params: { group_id: string } },
-) {
+export async function GET(req: NextRequest, context: RouteContext) {
 	// check if user is admin of the group
 	const user = await verifyAuth(req);
 
@@ -36,10 +34,7 @@ export async function GET(
 }
 
 // POST /api/groups/[group_id]/requests?id=<request_id>&action=approve|reject
-export async function POST(
-	req: NextRequest,
-	context: { params: { group_id: string } },
-) {
+export async function POST(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

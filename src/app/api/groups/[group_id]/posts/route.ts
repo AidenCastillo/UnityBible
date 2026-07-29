@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { GroupPost } from "@/lib/Types";
+import { GroupPost, RouteContext } from "@/lib/Types";
 
 // GET /api/groups/{group_id}/posts
 // Fetch all posts or a specific group.
@@ -11,10 +11,7 @@ import { GroupPost } from "@/lib/Types";
 // - `start_date`: Filter posts sent after this date (optional).
 // - `end_date`: Filter posts sent before this date (optional).
 // - `sender`: Filter posts sent by a specific user (optional).
-export async function GET(
-	req: NextRequest,
-	context: { params: { group_id: string } },
-) {
+export async function GET(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -46,10 +43,7 @@ export async function GET(
 
 // POST /api/groups/{group_id}/posts
 // body: { content: string, author_id: string }
-export async function POST(
-	req: NextRequest,
-	context: { params: { group_id: string } },
-) {
+export async function POST(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -102,10 +96,7 @@ export async function POST(
 // DELETE /api/groups/{group_id}/posts
 // body: { post_id: string }
 // Must be the author of the post or an admin of the group to delete a post.
-export async function DELETE(
-	req: NextRequest,
-	context: { params: { group_id: string } },
-) {
+export async function DELETE(req: NextRequest, context: RouteContext) {
 	const user = await verifyAuth(req);
 	if (!user) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

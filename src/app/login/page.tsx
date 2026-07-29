@@ -76,7 +76,7 @@ export default function LoginPage() {
 			</button>
 
 			<p className={styles.registerText}>
-				Don't have an account?{" "}
+				{"Don't have an account?"}{" "}
 				<a href="/register" className={styles.signupLink}>
 					Sign Up
 				</a>

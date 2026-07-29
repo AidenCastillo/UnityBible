@@ -305,7 +305,7 @@ export default function GroupCalendar({
 								{dayEvents &&
 									dayEvents.map((ev) => (
 										<div
-											key={ev.instance_id || ev.id}
+											key={ev.id}
 											className={styles.eventItem}
 											onClick={() => {
 												setSelectedEvent(ev);
