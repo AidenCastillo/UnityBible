@@ -157,11 +157,35 @@ export default function GroupSettingsPage() {
 				</button>
 
 				<label className={styles.label}>Group Code</label>
-				<input
-					className={styles.input}
-					value={newCode}
-					onChange={(e) => setNewCode(e.target.value)}
-				/>
+				<div className={styles.groupCodeContainer}>
+					<input
+						className={styles.input}
+						value={newCode}
+						onChange={(e) => setNewCode(e.target.value)}
+					/>
+					<button
+						className={styles.generateCodeButton}
+						onClick={() => {
+							// Generate a random 6-character alphanumeric code
+							const randomCode = Math.random()
+								.toString(36)
+								.substring(2, 8)
+								.toUpperCase();
+							setNewCode(randomCode);
+						}}
+					>
+						Generate Code
+					</button>
+					<button
+						className={styles.copyCodeButton}
+						onClick={() => {
+							navigator.clipboard.writeText(newCode);
+							alert("Group code copied to clipboard!");
+						}}
+					>
+						Copy Code
+					</button>
+				</div>
 				<button className={styles.primaryButton} onClick={updateCode}>
 					Update Code
 				</button>

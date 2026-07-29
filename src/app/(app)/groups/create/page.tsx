@@ -81,13 +81,29 @@ export default function CreateGroupPage() {
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
 				/>
-				<input
-					name="code"
-					placeholder="Group Code"
-					className={styles.input}
-					value={groupCode}
-					onChange={(e) => setGroupCode(e.target.value)}
-				/>
+				<div className={styles.groupCodeContainer}>
+					<input
+						name="code"
+						placeholder="Group Code"
+						className={styles.input}
+						value={groupCode}
+						onChange={(e) => setGroupCode(e.target.value)}
+					/>
+					<button
+						type="button"
+						className={styles.generateButton}
+						onClick={() => {
+							// Generate a random 6-character alphanumeric code
+							const randomCode = Math.random()
+								.toString(36)
+								.substring(2, 8)
+								.toUpperCase();
+							setGroupCode(randomCode);
+						}}
+					>
+						Generate Code
+					</button>
+				</div>
 				<button type="submit" className={styles.primaryButton}>
 					Create Group
 				</button>
