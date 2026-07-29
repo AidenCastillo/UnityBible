@@ -20,6 +20,8 @@ export default function GroupCalendar({
 
 	// Composer state
 	const [composerOpen, setComposerOpen] = useState(false);
+	const [selectedEvent, setSelectedEvent] = useState<GroupEvent | null>(null);
+	const [detailOverlayOpen, setDetailOverlayOpen] = useState(false);
 	const [eventTitle, setEventTitle] = useState("");
 	const [eventDescription, setEventDescription] = useState("");
 	const [eventStartTime, setEventStartTime] = useState("");
@@ -219,6 +221,29 @@ export default function GroupCalendar({
 				</button>
 			</OptionsOverlay>
 
+			<OptionsOverlay
+				visible={detailOverlayOpen}
+				title="Event Details"
+				onClose={() => setDetailOverlayOpen(false)}
+			>
+				{selectedEvent && (
+					<div>
+						<h3>{selectedEvent.title}</h3>
+						<p>{selectedEvent.description}</p>
+						<p>
+							Start:{" "}
+							{new Date(
+								selectedEvent.start_time,
+							).toLocaleString()}
+						</p>
+						<p>
+							End:{" "}
+							{new Date(selectedEvent.end_time).toLocaleString()}
+						</p>
+					</div>
+				)}
+			</OptionsOverlay>
+
 			<div className={styles.calendar}>
 				<div className={styles.calendarHeader}>
 					<div className={styles.navRow}>
@@ -282,6 +307,10 @@ export default function GroupCalendar({
 										<div
 											key={ev.instance_id || ev.id}
 											className={styles.eventItem}
+											onClick={() => {
+												setSelectedEvent(ev);
+												setDetailOverlayOpen(true);
+											}}
 										>
 											{ev.title}
 										</div>
