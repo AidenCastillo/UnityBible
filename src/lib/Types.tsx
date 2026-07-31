@@ -96,6 +96,22 @@ export type Prayer = {
 	type: number; // Bitwise flags for prayer attributes (e.g., answered, urgent)
 };
 
+export type PrayerLike = {
+	id: string;
+	prayer_id: string;
+	user_id: string;
+	created_at: string;
+};
+
+export type PrayerComment = {
+	id: string;
+	prayer_id: string;
+	author_id: string;
+	author_display_name: string;
+	content: string;
+	created_at: string;
+};
+
 export type RouteContext = {
 	params: Promise<{ group_id: string }>; // Must be a Promise in Next.js 15+
 };

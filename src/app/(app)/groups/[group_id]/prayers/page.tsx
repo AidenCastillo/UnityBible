@@ -1,20 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Prayer, Group, User } from "@/lib/Types";
+import { Prayer, PrayerLike, PrayerComment, Group, User } from "@/lib/Types";
 
 import styles from "./page.module.css";
 import OptionsOverlay from "@/components/OptionsOverlay";
 import { useParams } from "next/navigation";
+import { Icon } from "@iconify/react";
 
 export default function PrayerPage() {
 	const params = useParams();
 	const groupId = params.group_id;
 
 	const [prayers, setPrayers] = useState<Prayer[]>([]);
+	const [prayerLikes, setPrayerLikes] = useState<PrayerLike[]>([]);
+	const [prayerComments, setPrayerComments] = useState<PrayerComment[]>([]);
 	const [group, setGroup] = useState<Group | null>(null);
 	const [user, setUser] = useState<User | null>(null);
 	const [composerOpen, setComposerOpen] = useState(false);
+	const [commentContainerOpen, setCommentContainerOpen] = useState(false);
 	const [newPrayer, setNewPrayer] = useState<Prayer>({
 		content: "",
 		type: 0,
@@ -23,7 +27,70 @@ export default function PrayerPage() {
 		null,
 	);
 	const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
+	const [newCommentContent, setNewCommentContent] = useState("");
 	const [loading, setLoading] = useState(true);
+
+	async function handleLikePrayer(prayerId: string) {
+		const existingLike = prayerLikes.find(
+			(like) => like.prayer_id === prayerId,
+		);
+		if (existingLike) {
+			// Unlike
+			const res = await fetch(
+				`/api/groups/${groupId}/prayers/${prayerId}/like`,
+				{
+					method: "DELETE",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${localStorage.getItem("token")}`,
+					},
+				},
+			);
+			if (res.ok) {
+				setPrayerLikes((prevLikes) =>
+					prevLikes.filter((like) => like.prayer_id !== prayerId),
+				);
+			}
+		} else {
+			// Like
+			const res = await fetch(
+				`/api/groups/${groupId}/prayers/${prayerId}/like`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${localStorage.getItem("token")}`,
+					},
+				},
+			);
+			if (res.ok) {
+				const newLike: PrayerLike = await res.json();
+
+				setPrayerLikes((prevLikes) => [...prevLikes, newLike]);
+			}
+		}
+	}
+
+	async function handleCreateComment(prayerId: string, content: string) {
+		const res = await fetch(
+			`/api/groups/${groupId}/prayers/${prayerId}/comment`,
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+				body: JSON.stringify({
+					content,
+					author_display_name: user?.display_name || "Anonymous",
+				}),
+			},
+		);
+		if (res.ok) {
+			const newComment: PrayerComment = await res.json();
+			setPrayerComments((prevComments) => [...prevComments, newComment]);
+		}
+	}
 
 	/* Load group */
 	useEffect(() => {
@@ -31,7 +98,18 @@ export default function PrayerPage() {
 			const res = await fetch(`/api/groups/${groupId}`);
 			if (res.ok) setGroup(await res.json());
 		}
+		async function fetchUser() {
+			const res = await fetch(`/api/auth/me`, {
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			});
+			if (res.ok) setUser(await res.json());
+		}
 		fetchGroup();
+		fetchUser();
+		console.log("User:", user);
 	}, [groupId]);
 
 	useEffect(() => {
@@ -49,7 +127,35 @@ export default function PrayerPage() {
 			}
 			setLoading(false);
 		}
+		async function fetchPrayerLikes() {
+			const res = await fetch(`/api/groups/${groupId}/prayers/likes`, {
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			});
+			if (res.ok) {
+				const likesData = await res.json();
+				setPrayerLikes(likesData);
+			}
+		}
+		async function fetchPrayerComments() {
+			const res = await fetch(`/api/groups/${groupId}/prayers/comments`, {
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+			});
+			if (res.ok) {
+				const commentsData = await res.json();
+				setPrayerComments(commentsData);
+			}
+		}
 		fetchPrayers();
+		fetchPrayerLikes();
+		fetchPrayerComments();
 	}, [groupId]);
 
 	function handleCreatePrayer() {
@@ -170,10 +276,102 @@ export default function PrayerPage() {
 							<p className={styles.postContent}>
 								{prayer.content}
 							</p>
+							<div className={styles.postActions}>
+								<button
+									className={styles.likeButton}
+									onClick={() => {
+										handleLikePrayer(prayer.id);
+									}}
+								>
+									<Icon icon="mdi:thumb-up-outline" />
+								</button>
+								<p className={styles.likeCount}>
+									{
+										prayerLikes.filter(
+											(like) =>
+												like.prayer_id === prayer.id,
+										).length
+									}{" "}
+									{prayerLikes.filter(
+										(like) => like.prayer_id === prayer.id,
+									).length === 1
+										? "Like"
+										: "Likes"}
+								</p>
+								<button
+									className={styles.commentButton}
+									onClick={() => {
+										setSelectedPrayerId(prayer.id);
+
+										setCommentContainerOpen(true);
+									}}
+								>
+									<Icon icon="mdi:comment-outline" />
+								</button>
+							</div>
 						</div>
 					))
 				)}
 			</div>
+
+			<OptionsOverlay
+				visible={commentContainerOpen}
+				title="Comments"
+				onClose={() => setCommentContainerOpen(false)}
+			>
+				<div className={styles.commentContainer}>
+					<div className={styles.commentInputContainer}>
+						<textarea
+							className={styles.commentTextarea}
+							placeholder="Write a comment..."
+							value={newCommentContent}
+							onChange={(e) =>
+								setNewCommentContent(e.target.value)
+							}
+						/>
+						<button
+							className={styles.primaryButton}
+							onClick={() => {
+								if (selectedPrayerId) {
+									handleCreateComment(
+										selectedPrayerId,
+										newCommentContent,
+									);
+									setNewCommentContent("");
+								}
+							}}
+						>
+							Post Comment
+							<Icon icon="mdi:comment-outline" />
+						</button>
+					</div>
+					<div className={styles.commentList}>
+						{prayerComments
+							.filter(
+								(comment) =>
+									comment.prayer_id === selectedPrayerId,
+							)
+							.map((comment) => (
+								<div
+									key={comment.id}
+									className={styles.commentCard}
+								>
+									<p className={styles.commentAuthor}>
+										{comment.author_display_name}
+									</p>
+									<p className={styles.commentContent}>
+										{comment.content}
+									</p>
+									<p className={styles.commentTimestamp}>
+										{new Date(
+											comment.created_at,
+										).toLocaleString()}
+									</p>
+								</div>
+							))}
+					</div>
+				</div>
+			</OptionsOverlay>
 		</div>
 	);
 }
