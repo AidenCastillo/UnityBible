@@ -71,6 +71,22 @@ export type GroupPost = {
 	created_at: string;
 };
 
+export type GroupPostLike = {
+	id: string;
+	post_id: string;
+	user_id: string;
+	created_at: string;
+};
+
+export type GroupPostComment = {
+	id: string;
+	post_id: string;
+	author_id: string;
+	author_display_name: string;
+	content: string;
+	created_at: string;
+};
+
 export enum DAY_OF_WEEK {
 	SUNDAY = 0,
 	MONDAY = 1,
