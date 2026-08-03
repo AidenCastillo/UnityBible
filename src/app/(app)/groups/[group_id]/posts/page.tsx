@@ -1,6 +1,12 @@
 "use client";
 
-import { GroupPost, Group, User } from "@/lib/Types";
+import {
+	GroupPost,
+	GroupPostLike,
+	GroupPostComment,
+	Group,
+	User,
+} from "@/lib/Types";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
@@ -12,13 +18,18 @@ export default function GroupPostsPage() {
 	const groupId = params.group_id;
 
 	const [posts, setPosts] = useState<GroupPost[]>([]);
+	const [postComments, setPostComments] = useState<GroupPostComment[]>([]);
+	const [postLikes, setPostLikes] = useState<GroupPostLike[]>([]);
 	const [group, setGroup] = useState<Group | null>(null);
 	const [user, setUser] = useState<User | null>(null);
 	const [composerOpen, setComposerOpen] = useState(false);
+	const [commentComposerOpen, setCommentComposerOpen] =
+		useState<boolean>(false);
 	const [newPost, setNewPost] = useState("");
 	const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 	const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
 	const [loading, setLoading] = useState(true);
+	const [newCommentContent, setNewCommentContent] = useState("");
 
 	function handleCreatePost() {
 		if (!newPost.trim()) return;
@@ -44,6 +55,66 @@ export default function GroupPostsPage() {
 				console.error(err);
 				alert("Failed to create post");
 			});
+	}
+
+	async function handleLikePost(postId: string) {
+		const existingLike = postLikes.find((like) => like.post_id === postId);
+		if (existingLike) {
+			// Unlike
+			const res = await fetch(
+				`/api/groups/${groupId}/posts/${postId}/like`,
+				{
+					method: "DELETE",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${localStorage.getItem("token")}`,
+					},
+				},
+			);
+			if (res.ok) {
+				setPostLikes((prevLikes) =>
+					prevLikes.filter((like) => like.post_id !== postId),
+				);
+			}
+		} else {
+			// Like
+			const res = await fetch(
+				`/api/groups/${groupId}/posts/${postId}/like`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${localStorage.getItem("token")}`,
+					},
+				},
+			);
+			if (res.ok) {
+				const newLike: GroupPostLike = await res.json();
+
+				setPostLikes((prevLikes) => [...prevLikes, newLike]);
+			}
+		}
+	}
+
+	async function handleCreateComment(postId: string, content: string) {
+		const res = await fetch(
+			`/api/groups/${groupId}/posts/${postId}/comment`,
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${localStorage.getItem("token")}`,
+				},
+				body: JSON.stringify({
+					content,
+					author_display_name: user?.display_name || "Anonymous",
+				}),
+			},
+		);
+		if (res.ok) {
+			const newComment: GroupPostComment = await res.json();
+			setPostComments((prevComments) => [...prevComments, newComment]);
+		}
 	}
 
 	/* Load group */
@@ -160,6 +231,64 @@ export default function GroupPostsPage() {
 				</button>
 			</OptionsOverlay>
 
+			<OptionsOverlay
+				visible={commentComposerOpen}
+				title="Comments"
+				onClose={() => setCommentComposerOpen(false)}
+			>
+				<div className={styles.commentContainer}>
+					<div className={styles.commentInputContainer}>
+						<textarea
+							className={styles.commentTextarea}
+							placeholder="Write a comment..."
+							value={newCommentContent}
+							onChange={(e) =>
+								setNewCommentContent(e.target.value)
+							}
+						/>
+						<button
+							className={styles.primaryButton}
+							onClick={() => {
+								if (selectedPostId) {
+									handleCreateComment(
+										selectedPostId,
+										newCommentContent,
+									);
+									setNewCommentContent("");
+								}
+							}}
+						>
+							Post Comment
+							<Icon icon="mdi:comment-outline" />
+						</button>
+					</div>
+					<div className={styles.commentList}>
+						{postComments
+							.filter(
+								(comment) => comment.post_id === selectedPostId,
+							)
+							.map((comment) => (
+								<div
+									key={comment.id}
+									className={styles.commentCard}
+								>
+									<p className={styles.commentAuthor}>
+										{comment.author_display_name}
+									</p>
+									<p className={styles.commentContent}>
+										{comment.content}
+									</p>
+									<p className={styles.commentTimestamp}>
+										{new Date(
+											comment.created_at,
+										).toLocaleString()}
+									</p>
+								</div>
+							))}
+					</div>
+				</div>
+			</OptionsOverlay>
+
 			<div className={styles.feed}>
 				{posts.length === 0 ? (
 					<p className={styles.noPosts}>No posts yet.</p>
@@ -193,10 +322,31 @@ export default function GroupPostsPage() {
 							<p className={styles.postContent}>{post.content}</p>
 
 							<div className={styles.actions}>
-								<button className={styles.actionButton}>
-									👍 Like
+								<button
+									className={styles.actionButton}
+									onClick={() => handleLikePost(post.id)}
+								>
+									<Icon icon="mdi:thumb-up-outline" />
 								</button>
-								<button className={styles.actionButton}>
+								<p className={styles.likeCount}>
+									{
+										postLikes.filter(
+											(like) => like.post_id === post.id,
+										).length
+									}{" "}
+									{postLikes.filter(
+										(like) => like.post_id === post.id,
+									).length === 1
+										? "Like"
+										: "Likes"}
+								</p>
+								<button
+									className={styles.actionButton}
+									onClick={() => {
+										setSelectedPostId(post.id);
+										setCommentComposerOpen(true);
+									}}
+								>
 									💬 Comment
 								</button>
 								<button className={styles.actionButton}>

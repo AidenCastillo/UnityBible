@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
 	// Fetch comments for the post
 
 	const commentsRes = await db.query(
-		`SELECT * FROM post_comments WHERE post_id = $1 ORDER BY created_at ASC`,
+		`SELECT * FROM group_post_comments WHERE post_id = $1 ORDER BY created_at ASC`,
 		[postId],
 	);
 
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
 	// Create a new comment
 	const newCommentRes = await db.query(
-		`INSERT INTO post_comments (id, post_id, author_id, author_display_name, content, created_at) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING *`,
+		`INSERT INTO group_post_comments (id, post_id, author_id, author_display_name, content, created_at) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING *`,
 		[crypto.randomUUID(), postId, user.id, author_display_name, content],
 	);
 
@@ -65,7 +65,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
 
 	// Check if the comment exists and belongs to the user
 	const existingCommentRes = await db.query(
-		`SELECT * FROM post_comments WHERE id = $1 AND author_id = $2`,
+		`SELECT * FROM group_post_comments WHERE id = $1 AND author_id = $2`,
 		[comment_id, user.id],
 	);
 
@@ -77,7 +77,9 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
 	}
 
 	// Delete the comment
-	await db.query(`DELETE FROM post_comments WHERE id = $1`, [comment_id]);
+	await db.query(`DELETE FROM group_post_comments WHERE id = $1`, [
+		comment_id,
+	]);
 
 	return NextResponse.json(
 		{ message: "Comment deleted successfully" },

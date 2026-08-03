@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
 
 	// Fetch likes for the post
 	const likesRes = await db.query(
-		`SELECT * FROM post_likes WHERE post_id = $1 ORDER BY created_at ASC`,
+		`SELECT * FROM group_post_likes WHERE post_id = $1 ORDER BY created_at ASC`,
 		[postId],
 	);
 
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
 	// Check if the user has already liked the post
 	const existingLikeRes = await db.query(
-		`SELECT * FROM post_likes WHERE post_id = $1 AND user_id = $2`,
+		`SELECT * FROM group_post_likes WHERE post_id = $1 AND user_id = $2`,
 		[postId, user.id],
 	);
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
 	// Create a new like
 	const newLikeRes = await db.query(
-		`INSERT INTO post_likes (id, post_id, user_id, created_at) VALUES ($1, $2, $3, NOW()) RETURNING *`,
+		`INSERT INTO group_post_likes (id, post_id, user_id, created_at) VALUES ($1, $2, $3, NOW()) RETURNING *`,
 		[crypto.randomUUID(), postId, user.id],
 	);
 
@@ -69,7 +69,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
 
 	// Check if the like exists
 	const existingLikeRes = await db.query(
-		`SELECT * FROM post_likes WHERE post_id = $1 AND user_id = $2`,
+		`SELECT * FROM group_post_likes WHERE post_id = $1 AND user_id = $2`,
 		[postId, user.id],
 	);
 
@@ -79,7 +79,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
 
 	// Delete the like
 	await db.query(
-		`DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2`,
+		`DELETE FROM group_post_likes WHERE post_id = $1 AND user_id = $2`,
 		[postId, user.id],
 	);
 
