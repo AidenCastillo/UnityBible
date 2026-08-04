@@ -272,6 +272,16 @@ export default function PrayerPage() {
 										).toLocaleString()}
 									</p>
 								</div>
+								{/* Opens the settings screen to handle messages */}
+								<button
+									className={styles.settingsButton}
+									onClick={() => {
+										setSelectedPrayerId(prayer.id);
+										setSettingsMenuOpen(true);
+									}}
+								>
+									<Icon icon="material-symbols:settings-outline" />
+								</button>
 							</div>
 							<p className={styles.postContent}>
 								{prayer.content}
@@ -371,6 +381,41 @@ export default function PrayerPage() {
 							))}
 					</div>
 				</div>
+			</OptionsOverlay>
+
+			<OptionsOverlay
+				visible={settingsMenuOpen}
+				title="Post Settings"
+				onClose={() => setSettingsMenuOpen(false)}
+			>
+				<button
+					className={styles.redButton}
+					onClick={async () => {
+						const res = await fetch(
+							`/api/groups/${groupId}/prayers`,
+							{
+								method: "DELETE",
+								headers: {
+									"Content-Type": "application/json",
+									Authorization: `Bearer ${localStorage.getItem("token")}`,
+								},
+								body: JSON.stringify({
+									prayer_id: selectedPrayerId,
+								}),
+							},
+						);
+						if (res.ok) {
+							setPrayers(
+								prayers.filter(
+									(prayer) => prayer.id !== selectedPrayerId,
+								),
+							);
+							setSettingsMenuOpen(false);
+						}
+					}}
+				>
+					Delete
+				</button>
 			</OptionsOverlay>
 		</div>
 	);

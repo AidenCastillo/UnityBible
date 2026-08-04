@@ -131,3 +131,52 @@ export async function POST(req: NextRequest, context: RouteContext) {
 	);
 	return NextResponse.json(insertRes.rows[0]);
 }
+
+export async function DELETE(req: NextRequest, context: RouteContext) {
+	const user = await verifyAuth(req);
+
+	if (!user) {
+		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	}
+
+	const { group_id: groupId } = await context.params;
+
+	// Check if the user is a member of the group
+	const membershipRes = await db.query(
+		`SELECT * FROM group_members WHERE group_id = $1 AND user_id = $2`,
+		[groupId, user.id],
+	);
+
+	if (membershipRes.rows.length === 0) {
+		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+	}
+
+	const body = await req.json();
+	const { prayer_id } = body;
+
+	// Check if the prayer exists and belongs to the user
+	console.log(
+		"Checking if prayer exists and belongs to user:",
+		prayer_id,
+		user.id,
+	);
+	const existingPrayerRes = await db.query(
+		`SELECT * FROM prayers WHERE id = $1 AND author_id = $2`,
+		[prayer_id, user.id],
+	);
+
+	if (existingPrayerRes.rows.length === 0) {
+		return NextResponse.json(
+			{ error: "Prayer not found or not owned by user" },
+			{ status: 404 },
+		);
+	}
+
+	// Delete the prayer
+	await db.query(`DELETE FROM prayers WHERE id = $1`, [prayer_id]);
+
+	return NextResponse.json(
+		{ message: "Prayer deleted successfully" },
+		{ status: 200 },
+	);
+}
