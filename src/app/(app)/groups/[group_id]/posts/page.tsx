@@ -347,7 +347,7 @@ export default function GroupPostsPage() {
 										setCommentComposerOpen(true);
 									}}
 								>
-									💬 Comment
+									<Icon icon="mdi:comment-outline" />
 								</button>
 								<button className={styles.actionButton}>
 									↗ Share
