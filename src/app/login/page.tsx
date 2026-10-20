@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import styles from "./page.module.css";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -14,22 +19,21 @@ export default function LoginPage() {
 		setError("");
 
 		try {
-			const res = await fetch("/api/auth/login", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email, password }),
-			});
+			const { data, error: authError } =
+				await supabase.auth.signInWithPassword({
+					email: email,
+					password: password,
+				});
 
-			const data = await res.json();
-
-			if (!res.ok) {
-				setError(data.error || "Login failed");
+			if (authError) {
+				setError(authError.message || "Login failed");
 				setLoading(false);
 				return;
 			}
 
-			// Save JWT
-			localStorage.setItem("token", data.token);
+			if (data?.session) {
+				localStorage.setItem("token", data.session.access_token);
+			}
 
 			// Redirect to app
 			window.location.href = "/home";

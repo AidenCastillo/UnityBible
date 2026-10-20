@@ -1,16 +1,7 @@
-import { Client, Pool } from "pg"
-// const client = await new Client().connect();
-export const db = new Pool({
-    // connectionString: process.env.DATABASE_URL,
-    user: process.env.POSTGRES_USER,
-    password: process.env.POSTGRES_PASSWORD,
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT),
-    database: process.env.POSTGRES_DB,
-})
+import { createClient } from "@supabase/supabase-js";
 
-// export async function query() {
-//     const res = await client.query("SELECT $1::text as message", ["Hello world!"])
-//     console.log(res.rows[0].message) // Hello world!
-//     await client.end()
-// }
+// Uses your new environment variables securely
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);

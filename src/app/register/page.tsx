@@ -3,6 +3,11 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export default function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -28,19 +33,25 @@ export default function RegisterPage() {
 			return;
 		}
 		try {
-			const res = await fetch("/api/auth/register", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email, displayName, password }),
+			const { data, error } = await supabase.auth.signUp({
+				email: email,
+				password: password,
+				options: {
+					// Custom fields like Display Name are saved securely here [1]
+					data: {
+						display_name: displayName,
+					},
+				},
 			});
 
-			if (!res.ok) {
-				const errorData = await res.json();
-				alert(`Registration failed: ${errorData.error}`);
+			if (error) {
+				alert(`Registration failed: ${error.message}`);
 				return;
 			}
-			alert("Registration successful! Please log in.");
-			router.push("/login");
+			if (data) {
+				alert("Registration successful! Please log in.");
+				router.push("/login");
+			}
 		} catch (err) {
 			console.error("Registration failed", err);
 		}
