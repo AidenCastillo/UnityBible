@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { Pool, QueryResult as PgQueryResult } from "pg";
+import { Pool } from "pg";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -48,9 +48,9 @@ const postgresPool =
 		})
 		: null;
 
-type QueryResult = {
-	rows: Record<string, unknown>[];
-	rowCount: number;
+type QueryResult<Row> = {
+	rows: Row[];
+	rowCount: number | null;
 	error?: { message: string };
 };
 
@@ -148,7 +148,10 @@ function applySelectWhere(
 	return filtered;
 }
 
-async function querySupabase(sql: string, values: unknown[] = []): Promise<QueryResult> {
+async function querySupabase<Row = Record<string, unknown>>(
+	sql: string,
+	values: unknown[] = [],
+): Promise<QueryResult<Row>> {
 	if (!supabaseUrl || !supabaseAnonKey) {
 		throw new Error("Supabase environment variables are not configured");
 	}
@@ -243,7 +246,7 @@ async function querySupabase(sql: string, values: unknown[] = []): Promise<Query
 			});
 		}
 
-		return { rows, rowCount: rows.length };
+		return { rows: rows as Row[], rowCount: rows.length };
 	}
 
 	if (/^INSERT\s+INTO/i.test(normalized)) {
@@ -268,7 +271,7 @@ async function querySupabase(sql: string, values: unknown[] = []): Promise<Query
 			throw new Error(error.message);
 		}
 		const rows = (data as Record<string, unknown>[] | null) || [];
-		return { rows, rowCount: rows.length };
+		return { rows: rows as Row[], rowCount: rows.length };
 	}
 
 	if (/^UPDATE\s+/i.test(normalized)) {
@@ -285,7 +288,7 @@ async function querySupabase(sql: string, values: unknown[] = []): Promise<Query
 		const { data, error } = await query.select("*");
 		if (error) throw new Error(error.message);
 		const rows = (data as Record<string, unknown>[] | null) || [];
-		return { rows, rowCount: rows.length };
+		return { rows: rows as Row[], rowCount: rows.length };
 	}
 
 	if (/^DELETE\s+FROM/i.test(normalized)) {
@@ -297,18 +300,22 @@ async function querySupabase(sql: string, values: unknown[] = []): Promise<Query
 		const { data, error } = await query.select("*");
 		if (error) throw new Error(error.message);
 		const rows = (data as Record<string, unknown>[] | null) || [];
-		return { rows, rowCount: rows.length };
+		return { rows: rows as Row[], rowCount: rows.length };
 	}
 
 	throw new Error("Unsupported SQL in Supabase compatibility layer");
 }
 
 export const db = {
-	query: async (sql: string, values: unknown[] = []): Promise<QueryResult | PgQueryResult> => {
+	query: async <Row = Record<string, unknown>>(
+		sql: string,
+		values: unknown[] = [],
+	): Promise<QueryResult<Row>> => {
 		if (databaseMode === "postgres") {
 			if (!postgresPool) throw new Error("Local Postgres pool is not initialized");
-			return postgresPool.query(sql, values);
+			const result = await postgresPool.query(sql, values);
+			return { rows: result.rows as Row[], rowCount: result.rowCount };
 		}
-		return querySupabase(sql, values);
+		return querySupabase<Row>(sql, values);
 	},
 };

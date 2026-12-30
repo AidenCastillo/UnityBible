@@ -77,7 +77,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
 	const endRange = new Date(endDate);
 
 	/* Fetch all events for the group */
-	const events = await db.query(
+	const events = await db.query<RecurringGroupEvent>(
 		`SELECT * FROM group_events WHERE group_id = $1`,
 		[guid],
 	);

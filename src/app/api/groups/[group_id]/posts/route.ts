@@ -32,13 +32,12 @@ export async function GET(req: NextRequest, context: RouteContext) {
 	if (groupRes.rows.length === 0) {
 		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 	}
-	const postsRes = await db.query(
+	const postsRes = await db.query<GroupPost>(
 		`SELECT id, group_id, author_id, author_display_name, content, created_at FROM group_posts
          WHERE group_id = $1 ORDER BY created_at DESC`,
 		[guid],
 	);
-	const posts: GroupPost[] = postsRes.rows;
-	return NextResponse.json(posts);
+	return NextResponse.json(postsRes.rows);
 }
 
 // POST /api/groups/{group_id}/posts

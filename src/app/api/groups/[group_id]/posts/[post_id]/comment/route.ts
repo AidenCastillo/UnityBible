@@ -5,10 +5,10 @@ import { db } from "@/lib/db";
 import { GroupPost, GroupPostComment } from "@/lib/Types";
 
 export type RouteContext = {
-	params: {
+	params: Promise<{
 		group_id: string;
 		post_id: string;
-	};
+	}>;
 };
 
 export async function GET(req: NextRequest, context: RouteContext) {

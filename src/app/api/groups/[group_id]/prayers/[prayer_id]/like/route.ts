@@ -5,10 +5,10 @@ import { db } from "@/lib/db";
 import { Prayer, PrayerLike } from "@/lib/Types";
 
 type RouteContext = {
-	params: {
+	params: Promise<{
 		group_id: string;
 		prayer_id: string;
-	};
+	}>;
 };
 
 // Return all likes for a specific prayer

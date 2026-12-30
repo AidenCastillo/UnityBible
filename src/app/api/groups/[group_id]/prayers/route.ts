@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
 	}
 
 	// Fetch prayers for the group
-	const prayersRes = await db.query(
+	const prayersRes = await db.query<Prayer>(
 		`SELECT p.id, p.group_id, p.author_id, p.author_display_name, p.content, p.created_at, p.type
          FROM prayers p
          JOIN users u ON p.author_id = u.id
@@ -55,11 +55,10 @@ export async function GET(req: NextRequest, context: RouteContext) {
 			(prayer.type & 0x0001) !== 0
 				? prayer.author_display_name
 				: "Anonymous";
-		const author_id = (prayer.type & 0x0001) !== 0 ? prayer.author_id : 0;
 		return {
 			id: prayer.id,
 			group_id: prayer.group_id,
-			author_id: author_id,
+			author_id: String(prayer.author_id),
 			author_display_name: displayName,
 			content: prayer.content,
 			created_at: prayer.created_at,

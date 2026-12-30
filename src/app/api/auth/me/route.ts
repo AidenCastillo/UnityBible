@@ -20,7 +20,10 @@ export async function GET(req: Request) {
 			[user.id],
 		);
 		if (userRes.rows.length === 0) {
-			return NextResponse.json({ error: "User not found" }, { status: 404 });
+			return NextResponse.json(
+				{ error: "User not found" },
+				{ status: 404 },
+			);
 		}
 		const groupRes = await db.query(
 			`SELECT g.id, g.name, g.code, g.description, g.settings, gm.role
@@ -35,11 +38,16 @@ export async function GET(req: Request) {
 	}
 
 	if (!supabase) {
-		return NextResponse.json({ error: "Supabase is not configured" }, { status: 500 });
+		return NextResponse.json(
+			{ error: "Supabase is not configured" },
+			{ status: 500 },
+		);
 	}
 	if (!hasSupabaseServiceRoleKey) {
 		return NextResponse.json(
-			{ error: "Set SUPABASE_SERVICE_ROLE_KEY to enable Supabase profile access." },
+			{
+				error: "Set SUPABASE_SERVICE_ROLE_KEY to enable Supabase profile access.",
+			},
 			{ status: 500 },
 		);
 	}
@@ -59,7 +67,11 @@ export async function GET(req: Request) {
 			await supabase.auth.admin.getUserById(user.id);
 		if (authUserError || !authUserData.user) {
 			return NextResponse.json(
-				{ error: authUserError?.message || "Authenticated user not found" },
+				{
+					error:
+						authUserError?.message ||
+						"Authenticated user not found",
+				},
 				{ status: 500 },
 			);
 		}
@@ -85,7 +97,11 @@ export async function GET(req: Request) {
 
 		if (profileError || !createdProfile) {
 			return NextResponse.json(
-				{ error: profileError?.message || "Unable to create user profile" },
+				{
+					error:
+						profileError?.message ||
+						"Unable to create user profile",
+				},
 				{ status: 500 },
 			);
 		}

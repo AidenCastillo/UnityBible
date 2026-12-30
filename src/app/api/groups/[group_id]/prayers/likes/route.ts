@@ -4,9 +4,9 @@ import { db } from "@/lib/db";
 import { Prayer, PrayerLike } from "@/lib/Types";
 
 type RouteContext = {
-	params: {
+	params: Promise<{
 		group_id: string;
-	};
+	}>;
 };
 
 export async function GET(req: NextRequest, context: RouteContext) {
