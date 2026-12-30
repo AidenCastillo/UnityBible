@@ -173,7 +173,7 @@ async function querySupabase(sql: string, values: unknown[] = []): Promise<Query
 			joinRows = (joinResult.data as Record<string, unknown>[] | null) || [];
 		}
 
-		let query = supabase.from(parsed.table).select(parsed.join ? "*" : parsed.select);
+		let query = supabase.from(parsed.table).select("*");
 		const baseConditions = parsed.where.filter((condition) =>
 			!condition.includes(".") || condition.split(".")[0] === parsed.tableAlias,
 		);

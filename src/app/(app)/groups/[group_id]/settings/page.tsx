@@ -17,6 +17,7 @@ export default function GroupSettingsPage() {
 	const [user, setUser] = useState<User | null>(null);
 	const [isAdmin, setIsAdmin] = useState(false);
 	const [loading, setLoading] = useState(true);
+	const [loadError, setLoadError] = useState("");
 
 	const [newName, setNewName] = useState("");
 	const [newCode, setNewCode] = useState("");
@@ -36,51 +37,53 @@ export default function GroupSettingsPage() {
 
 	// callback
 	const load = useCallback(async () => {
-		const userData = await loadUser();
-		if (!userData) {
-			setLoading(false);
-			return;
-		}
-		setUser(userData);
-		if (userData.group) {
-			const groupData = userData.group.find(
-				(g: Group) => g.id === groupId,
-			);
-			if (groupData) {
-				setGroup(groupData);
-				setNewName(groupData.name);
-				setNewCode(groupData.code);
-				setNewDescription(groupData.description);
-			}
-		}
+		try {
+			const userData = await loadUser();
+			if (!userData) return;
 
-		const token = localStorage.getItem("token");
-		// Fetch members to check admin role
-		const membersRes = await fetch(`/api/groups/${groupId}/members`, {
-			headers: { Authorization: `Bearer ${token}` },
-		});
-		if (membersRes.ok) {
+			setUser(userData);
+			if (userData.group) {
+				const groupData = userData.group.find(
+					(g: Group) => g.id === groupId,
+				);
+				if (groupData) {
+					setGroup(groupData);
+					setNewName(groupData.name);
+					setNewCode(groupData.code);
+					setNewDescription(groupData.description);
+				}
+			}
+
+			const token = localStorage.getItem("token");
+			const membersRes = await fetch(`/api/groups/${groupId}/members`, {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+			if (!membersRes.ok) {
+				throw new Error(
+					`Failed to fetch group members (${membersRes.status})`,
+				);
+			}
 			const membersData = await membersRes.json();
 			setMembers(membersData);
 			for (const member of membersData) {
-				console.log("Member:", member);
 				if (member.id === userData.id && member.role === "admin") {
 					setIsAdmin(true);
 					break;
 				}
 			}
-		}
-		if (isMounted.current) {
-			setLoading(false);
+		} catch (error) {
+			console.error("Failed to load group settings", error);
+			setLoadError("Failed to load group settings. Please try again.");
+		} finally {
+			if (isMounted.current) {
+				setLoading(false);
+			}
 		}
 	}, [groupId]);
 
 	// Load group + user
 	useEffect(() => {
-		// function fetchData() {
-		// 	load();
-		// }
-		// fetchData();
+		void load();
 	}, [load]);
 
 	// Update group name
@@ -149,6 +152,7 @@ export default function GroupSettingsPage() {
 	}
 
 	if (loading) return <p>Loading...</p>;
+	if (loadError) return <p>{loadError}</p>;
 	if (!group) return <p>Group not found.</p>;
 	if (!isAdmin) return <p>You do not have permission to view this page.</p>;
 
