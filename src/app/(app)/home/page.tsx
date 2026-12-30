@@ -62,26 +62,26 @@ export default function HomePage() {
 						title="Bible"
 						description="Read offline anytime"
 					/>
-					<GroupNavigationCard
+					{/* <GroupNavigationCard
 						href="/notes"
 						title="Notes"
 						description="Share thoughts with your group"
-					/>
-					<GroupNavigationCard
+					/> */}
+					{/* <GroupNavigationCard
 						href="/prayers"
 						title="Prayers"
 						description="Pray together"
-					/>
-					<GroupNavigationCard
+					/> */}
+					{/* <GroupNavigationCard
 						href="/discussion"
 						title="Discussion"
 						description="Group conversations"
-					/>
-					<GroupNavigationCard
+					/> */}
+					{/* <GroupNavigationCard
 						href="/verses"
 						title="Verse Links"
 						description="Cross‑reference scripture"
-					/>
+					/> */}
 					<GroupNavigationCard
 						href="/roadmap"
 						title="UnityBible"
