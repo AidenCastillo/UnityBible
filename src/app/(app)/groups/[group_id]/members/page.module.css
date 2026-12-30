@@ -1,0 +1,23 @@
+.container {
+	max-width: 600px;
+	margin: 0 auto;
+	padding: 1.25rem 1rem 5rem;
+	color: var(--color-text-primary);
+	font-family: system-ui, sans-serif;
+}
+
+.title {
+	margin-bottom: 0.5rem;
+	color: var(--color-accent);
+	font-size: clamp(1.6rem, 5vw, 1.9rem);
+}
+
+.subtitle {
+	color: var(--color-text-secondary);
+}
+
+.cardGrid {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.25rem;
+}

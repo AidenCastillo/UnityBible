@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Group, GroupEvent, User } from "@/lib/Types";
 import styles from "./GroupCalendar.module.css";
+import FAB from "@/components/FAB";
 import OptionsOverlay from "@/components/OptionsOverlay";
 
 export default function GroupCalendar({
@@ -164,12 +165,11 @@ export default function GroupCalendar({
 
 	return (
 		<div className={styles.wrapper}>
-			<button
-				className={styles.fab}
+			<FAB
 				onClick={() => setComposerOpen(true)}
-			>
-				✎
-			</button>
+				icon="✎"
+				ariaLabel="Create an event"
+			/>
 
 			<OptionsOverlay
 				visible={composerOpen}

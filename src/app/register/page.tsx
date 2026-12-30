@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
+import authStyles from "@/components/AuthForm.module.css";
 import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
@@ -46,35 +47,35 @@ export default function RegisterPage() {
 	};
 
 	return (
-		<div className={styles.page}>
-			<h1 className={styles.title}>Register</h1>
+		<div className={authStyles.page}>
+			<h1 className={authStyles.title}>Register</h1>
 			<p className={styles.subtitle}>Create a new account</p>
 
 			<input
 				type="email"
 				placeholder="Email"
-				className={styles.input}
+				className={authStyles.input}
 				value={email}
 				onChange={(e) => setEmail(e.target.value)}
 			/>
 			<input
 				type="text"
 				placeholder="Display Name"
-				className={styles.input}
+				className={authStyles.input}
 				value={displayName}
 				onChange={(e) => setDisplayName(e.target.value)}
 			/>
 			<input
 				type="password"
 				placeholder="Password"
-				className={styles.input}
+				className={authStyles.input}
 				value={password}
 				onChange={(e) => setPassword(e.target.value)}
 			/>
 			<input
 				type="password"
 				placeholder="Confirm Password"
-				className={styles.input}
+				className={authStyles.input}
 				value={confirmPassword}
 				onChange={(e) => setConfirmPassword(e.target.value)}
 				onKeyDown={(e) => {
@@ -83,7 +84,7 @@ export default function RegisterPage() {
 					}
 				}}
 			/>
-			<button className={styles.primaryButton} onClick={register}>
+			<button className={authStyles.primaryButton} onClick={register}>
 				Register
 			</button>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./page.module.css";
+import authStyles from "@/components/AuthForm.module.css";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -58,13 +59,13 @@ export default function LoginPage() {
 	};
 
 	return (
-		<div className={styles.page}>
-			<h1 className={styles.title}>Sign In</h1>
+		<div className={authStyles.page}>
+			<h1 className={authStyles.title}>Sign In</h1>
 
 			<input
 				type="email"
 				placeholder="Email"
-				className={styles.input}
+				className={authStyles.input}
 				value={email}
 				onChange={(e) => setEmail(e.target.value)}
 			/>
@@ -72,7 +73,7 @@ export default function LoginPage() {
 			<input
 				type="password"
 				placeholder="Password"
-				className={styles.input}
+				className={authStyles.input}
 				value={password}
 				onChange={(e) => setPassword(e.target.value)}
 				onKeyDown={(e) => {
@@ -86,7 +87,7 @@ export default function LoginPage() {
 
 			<button
 				onClick={login}
-				className={styles.primaryButton}
+				className={authStyles.primaryButton}
 				disabled={loading}
 			>
 				{loading ? "Signing in..." : "Sign In"}

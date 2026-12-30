@@ -4,6 +4,7 @@ import { useState } from "react";
 import { verifyAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import styles from "./page.module.css";
+import formStyles from "@/components/GroupForm.module.css";
 
 export default function CreateGroupPage() {
 	const [name, setName] = useState("");
@@ -59,25 +60,25 @@ export default function CreateGroupPage() {
 	}
 
 	return (
-		<div className={styles.container}>
-			<h1 className={styles.title}>Create a Group</h1>
-			<p className={styles.subtitle}>
+		<div className={formStyles.container}>
+			<h1 className={formStyles.title}>Create a Group</h1>
+			<p className={formStyles.subtitle}>
 				Fill out the form below to create a new group.
 			</p>
 
-			<form className={styles.form} onSubmit={createGroup}>
+			<form className={formStyles.form} onSubmit={createGroup}>
 				<input
 					type="text"
 					name="name"
 					placeholder="Group Name"
-					className={styles.input}
+					className={formStyles.input}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 				/>
 				<textarea
 					name="description"
 					placeholder="Group Description"
-					className={styles.textarea}
+					className={formStyles.textarea}
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
 				/>
@@ -85,7 +86,7 @@ export default function CreateGroupPage() {
 					<input
 						name="code"
 						placeholder="Group Code"
-						className={styles.input}
+						className={formStyles.input}
 						value={groupCode}
 						onChange={(e) => setGroupCode(e.target.value)}
 					/>
@@ -104,7 +105,7 @@ export default function CreateGroupPage() {
 						Generate Code
 					</button>
 				</div>
-				<button type="submit" className={styles.primaryButton}>
+				<button type="submit" className={formStyles.primaryButton}>
 					Create Group
 				</button>
 			</form>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import FAB from "@/components/FAB";
 import styles from "./page.module.css";
 
 interface ResourceFile {
@@ -161,9 +162,11 @@ export default function GroupResourcesPage() {
 				</div>
 			</div>
 
-			<button className={styles.fab} onClick={() => setUploadOpen(true)}>
-				⬆
-			</button>
+			<FAB
+				onClick={() => setUploadOpen(true)}
+				icon="⬆"
+				ariaLabel="Upload a resource"
+			/>
 
 			{uploadOpen && (
 				<div className={styles.overlay}>

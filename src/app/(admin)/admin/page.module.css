@@ -8,7 +8,7 @@
 .title {
   font-size: 28px;
   font-weight: bold;
-  color: #8ecccc;
+  color: var(--color-accent);
   margin-bottom: 10px;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .item:hover {
-  background: #2a2a2a;
+  background: var(--color-surface-raised);
 }
 
 .input,
@@ -48,7 +48,7 @@
 .primaryButton {
   width: 100%;
   padding: 12px;
-  background: #8ecccc;
+  background: var(--color-accent);
   color: #212121;
   border: none;
   border-radius: 8px;
@@ -58,5 +58,5 @@
 }
 
 .primaryButton:hover {
-  background: #7bbaba;
+  background: var(--color-accent-hover);
 }

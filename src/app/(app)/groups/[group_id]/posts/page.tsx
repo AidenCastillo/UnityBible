@@ -6,6 +6,11 @@ import { useParams } from "next/navigation";
 import MarkdownContent from "@/components/MarkdownContent";
 import OptionsOverlay from "@/components/OptionsOverlay";
 import { loadUser } from "@/components/AuthProvider";
+import {
+	GroupFeed,
+	GroupFeedCard,
+} from "@/components/groups/GroupFeed";
+import feedStyles from "@/components/groups/GroupFeed.module.css";
 import type {
 	Group,
 	GroupPost,
@@ -569,7 +574,7 @@ export default function GroupPostsPage() {
 											{new Date(comment.created_at).toLocaleString()}
 										</time>
 									</div>
-									<div className={styles.commentContent}>
+									<div className={`${feedStyles.content} ${styles.commentContent}`}>
 										<MarkdownContent text={comment.content} groupId={groupId} />
 									</div>
 								</article>
@@ -578,7 +583,7 @@ export default function GroupPostsPage() {
 				</div>
 			</OptionsOverlay>
 
-			<section className={styles.feed} aria-label="Group posts">
+			<GroupFeed label="Group posts">
 				{posts.length === 0 ? (
 					<div className={styles.emptyState}>
 						<Icon icon="mdi:message-text-outline" />
@@ -587,34 +592,64 @@ export default function GroupPostsPage() {
 					</div>
 				) : (
 					posts.map((post) => (
-						<article className={styles.postCard} id={`post-${post.id}`} key={post.id}>
-							<header className={styles.postHeader}>
-								<div className={styles.avatar} aria-hidden="true">
-									{post.author_display_name?.charAt(0).toUpperCase() || "?"}
-								</div>
-								<div className={styles.authorDetails}>
-									<p className={styles.authorName}>{post.author_display_name}</p>
-									<time className={styles.timestamp} dateTime={post.created_at}>
-										{new Date(post.created_at).toLocaleString()}
-									</time>
-								</div>
-								<button
-									className={styles.settingsButton}
-									type="button"
-									onClick={() => {
-										setSelectedPostId(post.id);
-										setSettingsMenuOpen(true);
-									}}
-									aria-label="Open post settings"
-								>
-									<Icon icon="material-symbols:more-vert" />
-								</button>
-							</header>
-
+						<GroupFeedCard
+							key={post.id}
+							id={`post-${post.id}`}
+							authorName={post.author_display_name}
+							createdAt={post.created_at}
+							avatarText={post.author_display_name?.charAt(0).toUpperCase() || "?"}
+							settingsLabel="Open post settings"
+							settingsIcon={<Icon icon="material-symbols:more-vert" />}
+							onSettings={() => {
+								setSelectedPostId(post.id);
+								setSettingsMenuOpen(true);
+							}}
+							contentClassName={styles.postContent}
+							actions={
+								<>
+									<button
+										className={feedStyles.actionButton}
+										type="button"
+										onClick={() => void handleLikePost(post.id)}
+									>
+										<Icon icon="mdi:thumb-up-outline" />
+										<span>
+											{postLikes.filter((like) => like.post_id === post.id).length}
+										</span>
+									</button>
+									<button
+										className={feedStyles.actionButton}
+										type="button"
+										onClick={() => {
+											setSelectedPostId(post.id);
+											setCommentComposerOpen(true);
+										}}
+									>
+										<Icon icon="mdi:comment-outline" />
+										<span>Comment</span>
+									</button>
+									<button
+										className={feedStyles.actionButton}
+										type="button"
+										onClick={async () => {
+											try {
+												await navigator.clipboard.writeText(
+													`${window.location.origin}${window.location.pathname}#post-${post.id}`,
+												);
+												setError("Post link copied.");
+											} catch {
+												setError("Could not copy the post link.");
+											}
+										}}
+									>
+										<Icon icon="mdi:link-variant" />
+										<span>Copy link</span>
+									</button>
+								</>
+							}
+						>
 							{post.content && (
-								<div className={styles.postContent}>
-									<MarkdownContent text={post.content} groupId={groupId} />
-								</div>
+								<MarkdownContent text={post.content} groupId={groupId} />
 							)}
 
 							{post.poll && (
@@ -624,51 +659,10 @@ export default function GroupPostsPage() {
 									onVote={(optionIndex) => void handleVote(post.id, optionIndex)}
 								/>
 							)}
-
-							<footer className={styles.actions}>
-								<button
-									className={styles.actionButton}
-									type="button"
-									onClick={() => void handleLikePost(post.id)}
-								>
-									<Icon icon="mdi:thumb-up-outline" />
-									<span>
-										{postLikes.filter((like) => like.post_id === post.id).length}
-									</span>
-								</button>
-								<button
-									className={styles.actionButton}
-									type="button"
-									onClick={() => {
-										setSelectedPostId(post.id);
-										setCommentComposerOpen(true);
-									}}
-								>
-									<Icon icon="mdi:comment-outline" />
-									<span>Comment</span>
-								</button>
-								<button
-									className={styles.actionButton}
-									type="button"
-									onClick={async () => {
-										try {
-											await navigator.clipboard.writeText(
-												`${window.location.origin}${window.location.pathname}#post-${post.id}`,
-											);
-											setError("Post link copied.");
-										} catch {
-											setError("Could not copy the post link.");
-										}
-									}}
-								>
-									<Icon icon="mdi:link-variant" />
-									<span>Copy link</span>
-								</button>
-							</footer>
-						</article>
+						</GroupFeedCard>
 					))
 				)}
-			</section>
+			</GroupFeed>
 		</main>
 	);
 }

@@ -1,34 +1,28 @@
-:root {
-	--first-color: #8ecccc;
-	--second-color: #50717b;
-	--third-color: #3a4042;
-	--fourth-color: #212121;
-
-	--background: var(--fourth-color);
-	--foreground: #e6e6e6;
-}
-
 .container {
 	padding: 20px;
 	max-width: 800px;
 	margin: 0 auto;
-	color: var(--foreground);
+	color: var(--color-text-primary);
 }
 
 .title {
 	font-size: 28px;
 	font-weight: bold;
-	color: var(--first-color);
+	color: var(--color-accent);
 }
 
 .subtitle {
-	color: #bbb;
+	color: var(--color-text-secondary);
 	margin-bottom: 20px;
 }
 
 /* Browser Box */
 .browserBox {
-	background: var(--third-color);
+	background: linear-gradient(
+		145deg,
+		var(--color-surface-raised),
+		var(--color-surface)
+	);
 	border-radius: 12px;
 	padding: 16px;
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -38,7 +32,7 @@
 .breadcrumb {
 	margin-bottom: 12px;
 	font-size: 14px;
-	color: var(--first-color);
+	color: var(--color-accent);
 }
 
 .breadcrumbItem {
@@ -59,7 +53,7 @@
 .fileRow {
 	display: flex;
 	align-items: center;
-	background: var(--fourth-color);
+	background: var(--color-surface);
 	padding: 12px;
 	border-radius: 10px;
 	margin-bottom: 10px;
@@ -68,7 +62,7 @@
 }
 
 .fileRow:hover {
-	background: #1a1a1a;
+	background: var(--color-surface-raised);
 }
 
 .fileIcon {
@@ -82,12 +76,12 @@
 
 .fileName {
 	font-weight: 600;
-	color: var(--first-color);
+	color: var(--color-accent);
 }
 
 .fileMeta {
 	font-size: 12px;
-	color: #aaa;
+	color: var(--color-text-secondary);
 }
 
 .fileActions {
@@ -98,37 +92,21 @@
 .actionButton {
 	background: transparent;
 	border: none;
-	color: var(--first-color);
+	color: var(--color-accent);
 	cursor: pointer;
 	padding: 6px 8px;
 	border-radius: 6px;
 }
 
 .actionButton:hover {
-	background: var(--third-color);
-}
-
-/* Floating Upload Button */
-.fab {
-	position: fixed;
-	bottom: 80px;
-	right: 20px;
-	width: 56px;
-	height: 56px;
-	background: var(--first-color);
-	color: var(--fourth-color);
-	border-radius: 50%;
-	border: none;
-	font-size: 1.6rem;
-	cursor: pointer;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+	background: var(--color-surface-raised);
 }
 
 /* Modal */
 .overlay {
 	position: fixed;
 	inset: 0;
-	background: rgba(0, 0, 0, 0.6);
+	background: var(--color-overlay);
 	backdrop-filter: blur(4px);
 	display: flex;
 	justify-content: center;
@@ -137,7 +115,7 @@
 }
 
 .modal {
-	background: var(--third-color);
+	background: var(--color-surface-raised);
 	padding: 20px;
 	border-radius: 12px;
 	width: 90%;
@@ -153,8 +131,8 @@
 .primaryButton {
 	width: 100%;
 	padding: 12px;
-	background: var(--first-color);
-	color: var(--fourth-color);
+	background: var(--color-accent);
+	color: var(--color-accent-contrast);
 	border-radius: 8px;
 	border: none;
 	font-weight: bold;
@@ -165,7 +143,7 @@
 	width: 100%;
 	padding: 12px;
 	background: transparent;
-	color: var(--first-color);
+	color: var(--color-accent);
 	border-radius: 8px;
 	margin-top: 10px;
 }

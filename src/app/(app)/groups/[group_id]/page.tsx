@@ -6,6 +6,10 @@ import { db } from "@/lib/db";
 import styles from "./page.module.css";
 import { useParams } from "next/navigation";
 import { loadUser } from "@/components/AuthProvider";
+import {
+	GroupNavigationCard,
+	GroupNavigationGrid,
+} from "@/components/groups/GroupNavigationCards";
 
 export default function GroupPage() {
 	const [group, setGroup] = useState<Group | null>(null);
@@ -70,40 +74,40 @@ export default function GroupPage() {
 			<h1 className={styles.title}>{group.name}</h1>
 			<p className={styles.description}>{group.description}</p>
 			<p className={styles.subtitle}>Group Code: {group.code}</p>
-			<div className={styles.cardGrid}>
+			<GroupNavigationGrid>
 				{isAdmin && (
-					<a
+					<GroupNavigationCard
 						href={`/groups/${group.id}/settings`}
-						className={styles.card}
-					>
-						<h3>Group Settings</h3>
-						<p>Manage your group settings here.</p>
-					</a>
+						title="Group Settings"
+						description="Manage your group settings here."
+					/>
 				)}
-				<a href={`/groups/${group.id}/members`} className={styles.card}>
-					<h3>Group Members</h3>
-					<p>View and manage group members.</p>
-				</a>
-				<a href={`/groups/${group.id}/posts`} className={styles.card}>
-					<h3>Group Posts</h3>
-					<p>View and create posts in the group.</p>
-				</a>
-				<a href={`/groups/${group.id}/prayers`} className={styles.card}>
-					<h3>Group Prayers</h3>
-					<p>View and manage group prayers.</p>
-				</a>
-				<a href={`/groups/${group.id}/events`} className={styles.card}>
-					<h3>Group Events</h3>
-					<p>View and manage group events.</p>
-				</a>
-				<a
+				<GroupNavigationCard
+					href={`/groups/${group.id}/members`}
+					title="Group Members"
+					description="View and manage group members."
+				/>
+				<GroupNavigationCard
+					href={`/groups/${group.id}/posts`}
+					title="Group Posts"
+					description="View and create posts in the group."
+				/>
+				<GroupNavigationCard
+					href={`/groups/${group.id}/prayers`}
+					title="Group Prayers"
+					description="View and manage group prayers."
+				/>
+				<GroupNavigationCard
+					href={`/groups/${group.id}/events`}
+					title="Group Events"
+					description="View and manage group events."
+				/>
+				<GroupNavigationCard
 					href={`/groups/${group.id}/resources`}
-					className={styles.card}
-				>
-					<h3>Group Resources</h3>
-					<p>View and manage group resources.</p>
-				</a>
-			</div>
+					title="Group Resources"
+					description="View and manage group resources."
+				/>
+			</GroupNavigationGrid>
 		</div>
 	);
 }

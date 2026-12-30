@@ -1,13 +1,3 @@
-:root {
-  --first-color: #8ecccc;
-  --second-color: #50717b;
-  --third-color: #3a4042;
-  --fourth-color: #212121;
-
-  --background: var(--fourth-color);
-  --foreground: #e6e6e6;
-}
-
 .appWrapper {
   min-height: 100vh;
   display: flex;

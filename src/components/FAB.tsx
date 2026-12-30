@@ -2,10 +2,23 @@
 
 import styles from "./navigation.module.css"
 
-export default function FAB({ onClick, icon = "➕" }: { onClick: () => void; icon?: string }) {
-  return (
-    <button className={styles.fab} onClick={onClick}>
-      {icon}
-    </button>
-  )
+export default function FAB({
+	onClick,
+	icon = "➕",
+	ariaLabel = "Create",
+}: {
+	onClick: () => void;
+	icon?: string;
+	ariaLabel?: string;
+}) {
+	return (
+		<button
+			className={styles.fab}
+			type="button"
+			onClick={onClick}
+			aria-label={ariaLabel}
+		>
+			{icon}
+		</button>
+	);
 }

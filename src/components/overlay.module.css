@@ -28,7 +28,7 @@
 .close {
 	background: transparent;
 	border: none;
-	color: #8ecccc;
+	color: var(--color-accent);
 	font-size: 1.4rem;
 	cursor: pointer;
 }

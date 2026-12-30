@@ -1,20 +1,3 @@
-:root {
-	--first-color: #8ecccc;
-	--second-color: #50717b;
-	--third-color: #3a4042;
-	--fourth-color: #212121;
-	--fifth-color: #e6e6e6;
-
-	--background: var(--fourth-color);
-	--foreground: #e6e6e6;
-
-	--text-primary: var(--second-color);
-	--text-secondary: var(--second-color);
-
-	--button-primary: var(--first-color);
-	--button-primary-hover: #7bbaba;
-}
-
 .calendar {
 	display: grid;
 	gap: 8px;
@@ -36,23 +19,26 @@
 
 /* Month + Year */
 .calendarMonthYear {
+	grid-column: span 7;
+	margin-bottom: 10px;
 	font-size: 1.4rem;
 	font-weight: bold;
+	text-align: center;
 }
 
 /* Navigation buttons */
 .navButton {
-	color: var(--background);
-	background-color: var(--button-primary);
-	border: 1px solid #ccc;
 	padding: 6px 12px;
+	border: 1px solid var(--color-border);
 	border-radius: 6px;
-	cursor: pointer;
+	background: var(--color-accent);
+	color: var(--color-accent-contrast);
 	font-size: 1rem;
+	cursor: pointer;
 }
 
 .navButton:hover {
-	background: var(--button-primary-hover);
+	background: var(--color-accent-hover);
 }
 
 /* Weekday labels */
@@ -66,13 +52,6 @@
 
 .calendarHeaderCell {
 	padding: 8px 0;
-}
-
-.calendarMonthYear {
-	grid-column: span 7;
-	text-align: center;
-	font-size: 1.4rem;
-	margin-bottom: 10px;
 }
 
 .navButtonLeft {
@@ -95,7 +74,7 @@
 
 .calendarCell {
 	min-height: 90px;
-	border: 1px solid #ddd;
+	border: 1px solid var(--color-border);
 	padding: 4px;
 	position: relative;
 }
@@ -106,8 +85,8 @@
 }
 
 .eventItem {
-	background: #4a6cf7;
-	color: white;
+	background: var(--color-accent);
+	color: var(--color-accent-contrast);
 	padding: 2px 4px;
 	border-radius: 4px;
 	margin-top: 2px;
@@ -118,21 +97,26 @@
 	width: 100%;
 	padding: 8px;
 	border-radius: 6px;
-	border: 1px solid #ccc;
-	background: var(--third-color);
-	color: var(--foreground);
+	border: 1px solid var(--color-border);
+	background: var(--color-surface-input);
+	color: var(--color-text-primary);
 	margin-bottom: 10px;
 }
 
 .primaryButton {
 	width: 100%;
-	padding: 10px;
-	background: var(--first-color);
-	color: var(--fourth-color);
+	margin-top: 10px;
+	border: 1px solid var(--color-accent);
 	border-radius: 8px;
-	border: none;
+	padding: 12px;
+	background: var(--color-accent);
+	color: var(--color-accent-contrast);
 	font-weight: bold;
 	cursor: pointer;
+}
+
+.primaryButton:hover {
+	background: var(--color-accent-hover);
 }
 
 .textarea {
@@ -140,57 +124,33 @@
 	height: 120px;
 	padding: 10px;
 	border-radius: 8px;
-	background: var(--fourth-color);
-	color: var(--foreground);
-	border: 1px solid var(--second-color);
-}
-
-.primaryButton {
-	width: 100%;
-	padding: 12px;
-	background: var(--first-color);
-	color: var(--fourth-color);
-	border-radius: 8px;
-	margin-top: 10px;
-	border-color: var(--first-color);
+	background: var(--color-surface-input);
+	color: var(--color-text-primary);
+	border: 1px solid var(--color-border);
 }
 
 .closeButton {
 	width: 100%;
 	padding: 12px;
 	background: transparent;
-	color: var(--first-color);
+	color: var(--color-accent);
 	border-radius: 8px;
 	margin-top: 10px;
-	border-color: var(--first-color);
+	border: 1px solid var(--color-accent);
 }
 
 .redButton {
 	width: 100%;
 	padding: 12px;
-	background: #d9534f;
-	color: var(--fourth-color);
+	background: var(--color-danger);
+	color: white;
 	border-radius: 8px;
 	margin-top: 10px;
-	border-color: #d9534f;
+	border: 1px solid var(--color-danger);
 }
 
-.fab {
-	position: fixed;
-	bottom: 80px;
-	right: 20px;
-	width: 56px;
-	height: 56px;
-	background: var(--first-color);
-	color: var(--fourth-color);
-	border-radius: 50%;
-	border: none;
-	font-size: 1.6rem;
-	cursor: pointer;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
 .composer {
-	background: var(--third-color);
+	background: var(--color-surface-raised);
 	padding: 16px;
 	border-radius: 12px;
 	margin-bottom: 20px;

@@ -15,12 +15,12 @@
 
 .verse:hover,
 .verse:focus-visible {
-	background: rgba(142, 204, 204, 0.12);
+	background: var(--color-accent-soft);
 	outline: none;
 }
 
 .verse:focus-visible {
-	box-shadow: 0 0 0 2px var(--first-color, #8ecccc);
+	box-shadow: 0 0 0 2px var(--color-accent);
 }
 
 .hasCommentary {
@@ -31,7 +31,7 @@
 	display: inline-block;
 	min-width: 1.5rem;
 	margin-right: 0.45rem;
-	color: var(--first-color, #8ecccc);
+	color: var(--color-accent);
 	font-size: 0.82em;
 	font-weight: 700;
 	vertical-align: baseline;
@@ -47,7 +47,7 @@
 	padding: 0.08rem 0.45rem;
 	border: 1px solid rgba(142, 204, 204, 0.45);
 	border-radius: 999px;
-	color: var(--first-color, #8ecccc);
+	color: var(--color-accent);
 	font-size: 0.68rem;
 	font-weight: 700;
 	line-height: 1.5;

@@ -18,7 +18,7 @@
 }
 
 .bookSelection select:focus-visible {
-	outline: 2px solid #8ecccc;
+	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 }
 

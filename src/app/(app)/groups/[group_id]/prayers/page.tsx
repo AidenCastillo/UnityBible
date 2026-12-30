@@ -7,6 +7,8 @@ import styles from "./page.module.css";
 import OptionsOverlay from "@/components/OptionsOverlay";
 import { useParams } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { GroupFeed, GroupFeedCard } from "@/components/groups/GroupFeed";
+import feedStyles from "@/components/groups/GroupFeed.module.css";
 
 export default function PrayerPage() {
 	const params = useParams();
@@ -109,7 +111,6 @@ export default function PrayerPage() {
 		}
 		fetchGroup();
 		fetchUser();
-		console.log("User:", user);
 	}, [groupId]);
 
 	useEffect(() => {
@@ -192,15 +193,23 @@ export default function PrayerPage() {
 	}
 
 	return (
-		<div className={styles.container}>
-			<h1 className={styles.title}>Prayer Page</h1>
-
-			<button
-				className={styles.fab}
-				onClick={() => setComposerOpen(true)}
-			>
-				✎
-			</button>
+		<main className={styles.container}>
+			<header className={styles.pageHeader}>
+				<div>
+					<p className={styles.eyebrow}>Group prayer</p>
+					<h1 className={styles.title}>Prayers</h1>
+					{group && <p className={styles.groupName}>{group.name}</p>}
+				</div>
+				<button
+					className={styles.createButton}
+					type="button"
+					onClick={() => setComposerOpen(true)}
+					aria-label="Create prayer"
+				>
+					<Icon icon="mdi:plus" />
+					<span>Create prayer</span>
+				</button>
+			</header>
 
 			<OptionsOverlay
 				visible={composerOpen}
@@ -254,75 +263,64 @@ export default function PrayerPage() {
 				</button>
 			</OptionsOverlay>
 
-			<div className={styles.feed}>
+			<GroupFeed label="Group prayers">
 				{prayers.length === 0 ? (
 					<p className={styles.noPosts}>No prayers yet.</p>
 				) : (
-					prayers.map((prayer) => (
-						<div key={prayer.id} className={styles.postCard}>
-							<div className={styles.postHeader}>
-								<div className={styles.avatar}></div>
-								<div>
-									<p className={styles.authorName}>
-										{prayer.author_display_name}
-									</p>
-									<p className={styles.timestamp}>
-										{new Date(
-											prayer.created_at,
-										).toLocaleString()}
-									</p>
-								</div>
-								{/* Opens the settings screen to handle messages */}
-								<button
-									className={styles.settingsButton}
-									onClick={() => {
-										setSelectedPrayerId(prayer.id);
-										setSettingsMenuOpen(true);
-									}}
-								>
+					prayers.map((prayer) => {
+						const likeCount = prayerLikes.filter(
+							(like) => like.prayer_id === prayer.id,
+						).length;
+						return (
+							<GroupFeedCard
+								key={prayer.id}
+								authorName={prayer.author_display_name}
+								createdAt={prayer.created_at}
+								settingsLabel="Open prayer settings"
+								settingsIcon={
 									<Icon icon="material-symbols:settings-outline" />
-								</button>
-							</div>
-							<p className={styles.postContent}>
+								}
+								onSettings={() => {
+									setSelectedPrayerId(prayer.id);
+									setSettingsMenuOpen(true);
+								}}
+								contentClassName={styles.prayerContent}
+								actions={
+									<>
+										<button
+											className={feedStyles.likeButton}
+											type="button"
+											onClick={() =>
+												handleLikePrayer(prayer.id)
+											}
+											aria-label={`Like prayer (${likeCount} likes)`}
+										>
+											<Icon icon="mdi:thumb-up-outline" />
+										</button>
+										<p className={feedStyles.likeCount}>
+											{likeCount}{" "}
+											{likeCount === 1 ? "Like" : "Likes"}
+										</p>
+										<button
+											className={feedStyles.commentButton}
+											type="button"
+											onClick={() => {
+												setSelectedPrayerId(prayer.id);
+												setCommentContainerOpen(true);
+											}}
+											aria-label="Open prayer comments"
+										>
+											<Icon icon="mdi:comment-outline" />
+										</button>
+									</>
+								}
+							>
 								{prayer.content}
-							</p>
-							<div className={styles.postActions}>
-								<button
-									className={styles.likeButton}
-									onClick={() => {
-										handleLikePrayer(prayer.id);
-									}}
-								>
-									<Icon icon="mdi:thumb-up-outline" />
-								</button>
-								<p className={styles.likeCount}>
-									{
-										prayerLikes.filter(
-											(like) =>
-												like.prayer_id === prayer.id,
-										).length
-									}{" "}
-									{prayerLikes.filter(
-										(like) => like.prayer_id === prayer.id,
-									).length === 1
-										? "Like"
-										: "Likes"}
-								</p>
-								<button
-									className={styles.commentButton}
-									onClick={() => {
-										setSelectedPrayerId(prayer.id);
-
-										setCommentContainerOpen(true);
-									}}
-								>
-									<Icon icon="mdi:comment-outline" />
-								</button>
-							</div>
-						</div>
-					))
+							</GroupFeedCard>
+						);
+					})
 				)}
-			</div>
+			</GroupFeed>
 
 			<OptionsOverlay
 				visible={commentContainerOpen}
@@ -369,7 +367,9 @@ export default function PrayerPage() {
 									<p className={styles.commentAuthor}>
 										{comment.author_display_name}
 									</p>
-									<p className={styles.commentContent}>
+									<p
+										className={`${feedStyles.content} ${styles.commentContent}`}
+									>
 										{comment.content}
 									</p>
 									<p className={styles.commentTimestamp}>
@@ -417,6 +417,6 @@ export default function PrayerPage() {
 					Delete
 				</button>
 			</OptionsOverlay>
-		</div>
+		</main>
 	);
 }

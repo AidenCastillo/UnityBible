@@ -1,20 +1,3 @@
-:root {
-	--first-color: #8ecccc;
-	--second-color: #50717b;
-	--third-color: #3a4042;
-	--fourth-color: #212121;
-	--fifth-color: #e6e6e6;
-
-	--background: var(--fourth-color);
-	--foreground: #e6e6e6;
-
-	--text-primary: var(--fifth-color);
-	--text-secondary: var(--second-color);
-
-	--button-primary: var(--first-color);
-	--button-primary-hover: #7bbaba;
-}
-
 /* Page Container */
 .container {
 	padding: 20px;
@@ -33,189 +16,86 @@
 	color: var(--first-color);
 }
 
-.subtitle {
-	font-size: 16px;
-	color: #bbb;
-	margin-bottom: 20px;
-}
-
 .label {
 	font-size: 14px;
-	color: #aaa;
+	color: var(--color-text-secondary);
 	margin-bottom: 6px;
 	display: block;
 }
 
-/* Group List Section */
-.groupSection {
-	margin-bottom: 24px;
-}
-
-.groupList {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.groupItem {
-	margin-bottom: 10px;
-}
-
-.groupName {
-	display: block;
-	padding: 12px;
-	border-radius: 10px;
-	background: var(--third-color);
-	color: var(--foreground);
-	text-decoration: none;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-	transition:
-		background 0.15s ease,
-		transform 0.15s ease;
-}
-
-.groupName:hover {
-	background: #2a2a2a;
-	transform: translateY(-2px);
-}
-
-.noGroup {
-	color: #aaa;
-	margin-bottom: 20px;
-}
-
-/* Card Grid */
-.cardGrid {
+.section {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 12px;
-	margin-top: 20px;
+	gap: 0.75rem;
+	margin-bottom: 1.5rem;
+	border: 1px solid var(--color-border);
+	border-radius: 12px;
+	padding: 1rem;
+	background: var(--color-surface);
 }
 
-.card {
-	display: block;
-	padding: 16px;
-	border-radius: 10px;
-	background: var(--third-color);
-	text-decoration: none;
-	color: var(--foreground);
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-	transition:
-		background 0.15s ease,
-		transform 0.15s ease;
+.section h2 {
+	color: var(--color-text-primary);
 }
 
-.card:hover {
-	background: #2a2a2a;
-	transform: translateY(-2px);
-}
-.input {
-	width: 100%;
-	max-width: 400px;
-	padding: 12px 16px;
-	margin-bottom: 16px;
-	border: 1px solid #ccc;
-	border-radius: 4px;
-	font-size: 16px;
-	color: var(--text-secondary);
-	background-color: var(--fourth-color);
-}
-
+.input,
 .textarea {
 	width: 100%;
 	max-width: 400px;
-	padding: 12px 16px;
 	margin-bottom: 16px;
-	border: 1px solid #ccc;
-	border-radius: 4px;
-	font-size: 16px;
-	color: var(--text-secondary);
-	background-color: var(--fourth-color);
-	resize: vertical; /* Allow vertical resizing */
-}
-
-.primaryButton {
-	width: 100%;
-	max-width: 400px;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
 	padding: 12px 16px;
-	margin-top: 8px;
-	border: none;
-	border-radius: 4px;
-	font-size: 16px;
-	font-weight: bold;
-	color: var(--background);
-	background-color: var(--first-color);
-	cursor: pointer;
+	background: var(--color-surface-input);
+	color: var(--color-text-primary);
+	font: inherit;
 }
 
-.primaryButton:hover {
-	background: #7bbaba;
+.input:focus,
+.textarea:focus {
+	border-color: var(--color-accent);
+	outline: 2px solid var(--color-focus-ring);
 }
 
+.textarea {
+	resize: vertical;
+}
+
+.primaryButton,
 .redButton {
 	width: 100%;
 	max-width: 400px;
-	padding: 12px 16px;
 	margin-top: 8px;
-	border: none;
-	border-radius: 4px;
+	border: 0;
+	border-radius: 8px;
+	padding: 12px 16px;
 	font-size: 16px;
-	font-weight: bold;
-	color: var(--background);
-	background-color: #e74c3c; /* Red color */
+	font-weight: 700;
 	cursor: pointer;
+	transition: background-color 140ms ease;
+}
+
+.primaryButton {
+	background: var(--color-accent);
+	color: var(--color-accent-contrast);
+}
+
+.primaryButton:hover {
+	background: var(--color-accent-hover);
+}
+
+.redButton {
+	background: var(--color-danger);
+	color: white;
 }
 
 .redButton:hover {
-	background: #c0392b; /* Darker red on hover */
+	background: var(--color-danger-hover);
 }
-
-@media (hover: hover) and (pointer: fine) {
-	.primaryButton:hover {
-		background-color: var(--button-primary-hover);
-	}
-	.redButton:hover {
-		background-color: #c0392b; /* Darker red on hover */
-	}
-}
-
-/* Background overlay */
-.overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-	z-index: 2000;
-}
-
-/* Drawer panel */
-.drawer {
-	position: fixed;
-	bottom: 0;
-	left: 0;
-	right: 0;
-
-	background: #ffffff;
-	padding: 20px;
-	border-radius: 20px 20px 0 0;
-
-	max-height: 60vh;
-	overflow-y: auto;
-
-	box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
-}
-
-/* Title */
-.title {
-	font-size: 1.3rem;
-	font-weight: 600;
-	margin-bottom: 16px;
-	color: #475569;
-}
-
 .groupCodeContainer {
 	display: flex;
-	/* align-items: center; */
 	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
 	margin-bottom: 16px;
 }
 
@@ -224,32 +104,25 @@
 	margin-bottom: 0;
 }
 
-.generateCodeButton {
-	padding: 4px 12px;
-	border: none;
-	border-radius: 4px;
-	font-size: 14px;
-	font-weight: bold;
-	color: var(--background);
-	background-color: var(--first-color);
-	cursor: pointer;
-}
-
-.generateCodeButton:hover {
-	background-color: #7bbaba;
-}
-
+.generateCodeButton,
 .copyCodeButton {
 	padding: 4px 12px;
 	border: none;
 	border-radius: 4px;
 	font-size: 14px;
 	font-weight: bold;
-	color: var(--background);
-	background-color: var(--first-color);
+	color: var(--color-accent-contrast);
+	background-color: var(--color-accent);
 	cursor: pointer;
+	transition: background-color 140ms ease;
 }
 
+.generateCodeButton:hover,
 .copyCodeButton:hover {
-	background-color: #7bbaba;
+	background-color: var(--color-accent-hover);
+}
+
+.entry {
+	margin-bottom: 0.5rem;
+	color: var(--color-text-primary);
 }

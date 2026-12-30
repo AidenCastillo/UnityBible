@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./page.module.css";
+import formStyles from "@/components/GroupForm.module.css";
 
 export default function JoinGroupPage() {
 	const [groupCode, setGroupCode] = useState("");
@@ -52,24 +53,24 @@ export default function JoinGroupPage() {
 	}
 
 	return (
-		<div className={styles.container}>
-			<h1 className={styles.title}>Join a Group</h1>
-			<p className={styles.subtitle}>
+		<div className={formStyles.container}>
+			<h1 className={formStyles.title}>Join a Group</h1>
+			<p className={formStyles.subtitle}>
 				Enter a group code to join an existing group.
 			</p>
 
-			<form className={styles.form} onSubmit={joinGroup}>
+			<form className={formStyles.form} onSubmit={joinGroup}>
 				<input
 					type="text"
 					name="groupCode"
 					placeholder="Group Code"
-					className={styles.input}
+					className={formStyles.input}
 					value={groupCode}
 					onChange={(e) => setGroupCode(e.target.value)}
 					required
 				/>
 
-				<button type="submit" className={styles.primaryButton}>
+				<button type="submit" className={formStyles.primaryButton}>
 					Join Group
 				</button>
 			</form>
