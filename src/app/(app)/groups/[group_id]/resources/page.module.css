@@ -35,6 +35,19 @@
 	color: var(--color-accent);
 }
 
+.browserHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.leaderActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
 .breadcrumbItem {
 	cursor: pointer;
 }
@@ -146,4 +159,99 @@
 	color: var(--color-accent);
 	border-radius: 8px;
 	margin-top: 10px;
+}
+
+.error {
+	padding: 10px 12px;
+	margin: 0 0 12px;
+	border-radius: 8px;
+	background: var(--color-surface-raised);
+	color: var(--color-text-primary);
+}
+
+.markdownModal {
+	max-height: 85vh;
+	overflow-y: auto;
+}
+
+.editorLabel {
+	display: block;
+	margin: 12px 0;
+	color: var(--color-text-primary);
+	font-weight: 600;
+}
+
+.nameInput,
+.markdownEditor {
+	display: block;
+	width: 100%;
+	margin-top: 6px;
+	padding: 10px;
+	border: 1px solid var(--color-text-secondary);
+	border-radius: 6px;
+	background: var(--color-surface);
+	color: var(--color-text-primary);
+}
+
+.markdownEditor {
+	min-height: 280px;
+	resize: vertical;
+	font-family: monospace;
+}
+
+.markdownContent {
+	padding: 8px 0;
+	overflow-wrap: anywhere;
+	color: var(--color-text-primary);
+}
+
+.markdownContent h1,
+.markdownContent h2,
+.markdownContent h3 {
+	margin: 1em 0 0.5em;
+	color: var(--color-accent);
+}
+
+.markdownContent p,
+.markdownContent ul,
+.markdownContent ol,
+.markdownContent blockquote,
+.markdownContent pre {
+	margin: 0.75em 0;
+}
+
+.markdownContent pre {
+	overflow-x: auto;
+	padding: 12px;
+	border-radius: 6px;
+	background: var(--color-surface);
+}
+
+.markdownContent code {
+	font-family: monospace;
+}
+
+.markdownContent a {
+	color: var(--color-accent);
+}
+
+.primaryButton:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+	.browserHeader {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.fileRow {
+		align-items: flex-start;
+	}
+
+	.fileActions {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
 }

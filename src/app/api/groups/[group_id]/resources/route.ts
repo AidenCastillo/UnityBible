@@ -1,71 +1,120 @@
-// /api/group/[group_id]/resources
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAuth } from "@/lib/auth";
-import { RouteContext } from "@/lib/Types";
 import { db } from "@/lib/db";
-// import { prisma } from "@/lib/prisma";
+import { RouteContext } from "@/lib/Types";
+import {
+	authorizeGroupResources,
+	validResourceName,
+	validateResourceParent,
+} from "./access";
 
-interface ResourceFile {
+interface ResourceRow {
 	id: string;
 	name: string;
 	type: "file" | "folder";
 	parent_id: string | null;
-	size?: number;
+	size: number | null;
+	mime_type: string | null;
 	created_at: string;
 }
 
-const resourceFiles: ResourceFile[] = [
-	{
-		id: "1",
-		name: "document.pdf",
-		type: "file",
-		parent_id: null,
-		size: 1024,
-		created_at: "2023-01-01T00:00:00Z",
-	},
-	{
-		id: "2",
-		name: "images",
-		type: "folder",
-		parent_id: null,
-		created_at: "2023-01-01T00:00:00Z",
-	},
-	{
-		id: "3",
-		name: "image1.png",
-		type: "file",
-		parent_id: "2",
-		size: 2048,
-		created_at: "2023-01-01T00:00:00Z",
-	},
-];
-
-// For now, just return a placeholder response of temporary data in resourceFiles
 export async function GET(req: NextRequest, context: RouteContext) {
-	const user = await verifyAuth(req);
-
-	if (!user) {
-		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-	}
-
 	const { group_id: groupId } = await context.params;
+	const access = await authorizeGroupResources(req, groupId);
+	if ("response" in access) return access.response;
 
-	// Check if the user is a member of the group
-	const membershipRes = await db.query(
-		`SELECT * FROM group_members WHERE group_id = $1 AND user_id = $2`,
-		[groupId, user.id],
-	);
-
-	if (membershipRes.rows.length === 0) {
-		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+	const parentId = req.nextUrl.searchParams.get("parent") || null;
+	if (!(await validateResourceParent(groupId, parentId))) {
+		return NextResponse.json({ error: "Folder not found" }, { status: 404 });
 	}
 
-	// Placeholder data for resource file
-	// return only the files and folders that belong to the group and the current folder
-	const parentFolderId = req.nextUrl.searchParams.get("parent") || null;
-	const filteredFiles = resourceFiles.filter(
-		(file) => file.parent_id === parentFolderId,
+	const resources = await db.query<ResourceRow>(
+		`SELECT id, name, type, parent_id, size, mime_type, created_at
+		 FROM group_resources WHERE group_id = $1 ORDER BY created_at DESC`,
+		[groupId],
+	);
+	const files = resources.rows
+		.filter((resource) => resource.parent_id === parentId)
+		.map((resource) => ({
+			...resource,
+			parent_id: resource.parent_id || null,
+		}));
+
+	return NextResponse.json({ files, isLeader: access.isLeader });
+}
+
+export async function POST(req: NextRequest, context: RouteContext) {
+	const { group_id: groupId } = await context.params;
+	const access = await authorizeGroupResources(req, groupId, true);
+	if ("response" in access) return access.response;
+
+	let body: { name?: unknown; type?: unknown; content?: unknown; parent_id?: unknown };
+	try {
+		body = await req.json();
+	} catch {
+		return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+	}
+
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return NextResponse.json({ error: "Invalid resource" }, { status: 400 });
+	}
+	const type = body.type;
+	if (type !== "folder" && type !== "markdown") {
+		return NextResponse.json({ error: "Invalid resource type" }, { status: 400 });
+	}
+
+	const name = validResourceName(body.name, type === "markdown");
+	if (!name) {
+		return NextResponse.json({ error: "Invalid resource name" }, { status: 400 });
+	}
+	const content = body.content === undefined ? "" : body.content;
+	const markdownContent = typeof content === "string" ? content : "";
+	if (
+		(type === "markdown" && typeof content !== "string") ||
+		(type === "folder" && body.content !== undefined) ||
+		(type === "markdown" &&
+			Buffer.byteLength(markdownContent, "utf8") > 2 * 1024 * 1024)
+	) {
+		return NextResponse.json({ error: "Invalid resource content" }, { status: 400 });
+	}
+
+	if (
+		body.parent_id !== undefined &&
+		body.parent_id !== null &&
+		typeof body.parent_id !== "string"
+	) {
+		return NextResponse.json({ error: "Invalid parent folder" }, { status: 400 });
+	}
+	const parentId =
+		typeof body.parent_id === "string" && body.parent_id.length > 0
+			? body.parent_id
+			: null;
+	if (!(await validateResourceParent(groupId, parentId))) {
+		return NextResponse.json({ error: "Folder not found" }, { status: 404 });
+	}
+
+	const id = randomUUID();
+	const createdAt = new Date().toISOString();
+	const mimeType = type === "markdown" ? "text/markdown" : null;
+	const result = await db.query<ResourceRow>(
+		`INSERT INTO group_resources
+		 (id, group_id, name, type, parent_id, content, mime_type, size, created_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		 RETURNING id, name, type, parent_id, size, mime_type, created_at`,
+		[
+			id,
+			groupId,
+			name,
+			type === "folder" ? "folder" : "file",
+			parentId,
+			type === "markdown" ? markdownContent : null,
+			mimeType,
+			type === "markdown"
+				? Buffer.byteLength(markdownContent, "utf8")
+				: null,
+			createdAt,
+		],
 	);
 
-	return NextResponse.json(filteredFiles);
+	return NextResponse.json(result.rows[0], { status: 201 });
 }

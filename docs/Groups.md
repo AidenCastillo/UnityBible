@@ -10,7 +10,10 @@ UnityBible allows users to create and join groups for collaborative study and di
 - **Group Prayer Requests**: Members can post prayer requests within the group for others to see and respond to.
 - **Group Discussions**: Members can engage in discussions related to the group's focus, share insights, and ask questions.
 - **Calendar and Events**: Groups can schedule events, such as study sessions or prayer meetings, and members can RSVP to these events.
-- **Resource Sharing**: Members can share study materials, links, and other resources within the group.
+- **Resource Sharing**: Members can download shared PDFs and view Markdown files in the browser. Group leaders (admins) can upload PDFs or Markdown, create and edit Markdown documents, organize resources into folders, rename resources, and delete them.
+
+Resource files are stored with their group metadata in the configured database. Apply `docs/migrations/20261230_group_resources.sql` before using the resource browser.
+PDF uploads are limited to 15 MB, and Markdown uploads and documents are limited to 2 MB.
 
 ## Group Management
 
