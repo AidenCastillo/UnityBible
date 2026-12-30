@@ -70,3 +70,101 @@
   height: 1px;
   background: #ddd;
 }
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Trigger Button */
+.dropdown-btn {
+  background-color: #ffffff;
+  color: #1f2937;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.dropdown-btn:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+/* Custom CSS Arrow Indicator */
+.arrow {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid #4b5563;
+  transition: transform 0.2s ease;
+}
+
+/* Hidden Dropdown Container */
+.dropdownContent {
+  position: absolute;
+  top: calc(100% + 6px); /* Positions right beneath the button */
+  left: 0;
+  min-width: 200px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  list-style: none;
+  padding: 6px 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  z-index: 50;
+}
+
+/* Dropdown Menu Items */
+.dropdownContent a {
+  color: #374151;
+  padding: 10px 16px;
+  text-decoration: none;
+  display: block;
+  font-size: 14px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.dropdownContent a:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+/* Visual Item Modifiers */
+.dropdownContent .divider {
+  height: 1px;
+  background-color: #e5e7eb;
+  margin: 6px 0;
+}
+
+.dropdownContent a.danger {
+  color: #dc2626;
+}
+
+.dropdownContent a.danger:hover {
+  background-color: #fef2f2;
+}
+
+/* Hover States to Reveal Dropdown */
+.dropdown:hover .dropdownContent {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown:hover .arrow {
+  transform: rotate(180deg);
+}

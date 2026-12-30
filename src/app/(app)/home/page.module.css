@@ -1,0 +1,65 @@
+:root {
+  --first-color: #8ecccc;
+  --second-color: #50717b;
+  --third-color: #3a4042;
+  --fourth-color: #212121;
+
+  --background: var(--fourth-color);
+  --foreground: #e6e6e6;
+}
+
+.container {
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+  color: var(--foreground);
+}
+
+.title {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: var(--first-color);
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #bbb;
+  margin-bottom: 4px;
+}
+
+.groupName {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--first-color);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.card {
+  display: block;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--third-color);
+  text-decoration: none;
+  color: var(--foreground);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  background: #2a2a2a;
+}
+
+.noGroup {
+  margin-top: 20px;
+  color: #aaa;
+}

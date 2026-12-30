@@ -1,0 +1,197 @@
+:root {
+	--first-color: #8ecccc;
+	--second-color: #50717b;
+	--third-color: #3a4042;
+	--fourth-color: #212121;
+	--fifth-color: #e6e6e6;
+
+	--background: var(--fourth-color);
+	--foreground: #e6e6e6;
+
+	--text-primary: var(--second-color);
+	--text-secondary: var(--second-color);
+
+	--button-primary: var(--first-color);
+	--button-primary-hover: #7bbaba;
+}
+
+.calendar {
+	display: grid;
+	gap: 8px;
+}
+
+.calendarHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+/* Navigation row */
+.navRow {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+/* Month + Year */
+.calendarMonthYear {
+	font-size: 1.4rem;
+	font-weight: bold;
+}
+
+/* Navigation buttons */
+.navButton {
+	color: var(--background);
+	background-color: var(--button-primary);
+	border: 1px solid #ccc;
+	padding: 6px 12px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 1rem;
+}
+
+.navButton:hover {
+	background: var(--button-primary-hover);
+}
+
+/* Weekday labels */
+.weekRow {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	text-align: center;
+	font-weight: bold;
+	padding-top: 5px;
+}
+
+.calendarHeaderCell {
+	padding: 8px 0;
+}
+
+.calendarMonthYear {
+	grid-column: span 7;
+	text-align: center;
+	font-size: 1.4rem;
+	margin-bottom: 10px;
+}
+
+.navButtonLeft {
+	position: absolute;
+	margin-top: -40px;
+	left: 0;
+}
+
+.navButtonRight {
+	position: absolute;
+	margin-top: -40px;
+	right: 0;
+}
+
+.calendarBody {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+}
+
+.calendarCell {
+	min-height: 90px;
+	border: 1px solid #ddd;
+	padding: 4px;
+	position: relative;
+}
+
+.dayNumber {
+	font-weight: bold;
+	margin-bottom: 4px;
+}
+
+.eventItem {
+	background: #4a6cf7;
+	color: white;
+	padding: 2px 4px;
+	border-radius: 4px;
+	margin-top: 2px;
+	font-size: 0.75rem;
+}
+
+.input {
+	width: 100%;
+	padding: 8px;
+	border-radius: 6px;
+	border: 1px solid #ccc;
+	background: var(--third-color);
+	color: var(--foreground);
+	margin-bottom: 10px;
+}
+
+.primaryButton {
+	width: 100%;
+	padding: 10px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	border-radius: 8px;
+	border: none;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.textarea {
+	width: 100%;
+	height: 120px;
+	padding: 10px;
+	border-radius: 8px;
+	background: var(--fourth-color);
+	color: var(--foreground);
+	border: 1px solid var(--second-color);
+}
+
+.primaryButton {
+	width: 100%;
+	padding: 12px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	border-radius: 8px;
+	margin-top: 10px;
+	border-color: var(--first-color);
+}
+
+.closeButton {
+	width: 100%;
+	padding: 12px;
+	background: transparent;
+	color: var(--first-color);
+	border-radius: 8px;
+	margin-top: 10px;
+	border-color: var(--first-color);
+}
+
+.redButton {
+	width: 100%;
+	padding: 12px;
+	background: #d9534f;
+	color: var(--fourth-color);
+	border-radius: 8px;
+	margin-top: 10px;
+	border-color: #d9534f;
+}
+
+.fab {
+	position: fixed;
+	bottom: 80px;
+	right: 20px;
+	width: 56px;
+	height: 56px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	border-radius: 50%;
+	border: none;
+	font-size: 1.6rem;
+	cursor: pointer;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.composer {
+	background: var(--third-color);
+	padding: 16px;
+	border-radius: 12px;
+	margin-bottom: 20px;
+}

@@ -1,51 +1,103 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { sendSignInLinkToEmail } from "firebase/auth"
-import { auth } from "@/lib/firebase"
-import styles from "./page.module.css"
+import { useState } from "react";
+import styles from "./page.module.css";
+import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [sent, setSent] = useState(false)
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState("");
+	const [loading, setLoading] = useState(false);
 
-  const sendLink = async () => {
-    const actionCodeSettings = {
-      url: `${window.location.origin}/login/verify`,
-      handleCodeInApp: true
-    }
+	const login = async () => {
+		setLoading(true);
+		setError("");
 
-    await sendSignInLinkToEmail(auth, email, actionCodeSettings)
-    window.localStorage.setItem("emailForSignIn", email)
-    setSent(true)
-  }
+		try {
+			if (!supabase) {
+				const response = await fetch("/api/auth/login", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ email, password }),
+				});
+				const data = await response.json();
+				if (!response.ok) {
+					setError(data.error || "Login failed");
+					setLoading(false);
+					return;
+				}
+				localStorage.setItem("token", data.token);
+				window.location.href = "/home";
+				return;
+			}
 
-  return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Sign In</h1>
+			const { data, error: authError } =
+				await supabase.auth.signInWithPassword({
+					email: email,
+					password: password,
+				});
 
-      {!sent ? (
-        <>
-          <input
-            type="email"
-            placeholder="Email"
-            className={styles.input}
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-          />
+			if (authError) {
+				setError(authError.message || "Login failed");
+				setLoading(false);
+				return;
+			}
 
-          <button
-            onClick={sendLink}
-            className={styles.button}
-          >
-            Send Login Link
-          </button>
-        </>
-      ) : (
-        <p className={styles.success}>
-          A login link has been sent to your email.
-        </p>
-      )}
-    </div>
-  )
+			if (data?.session) {
+				localStorage.setItem("token", data.session.access_token);
+			}
+
+			// Redirect to app
+			window.location.href = "/home";
+		} catch (err) {
+			setError("Something went wrong");
+		}
+
+		setLoading(false);
+	};
+
+	return (
+		<div className={styles.page}>
+			<h1 className={styles.title}>Sign In</h1>
+
+			<input
+				type="email"
+				placeholder="Email"
+				className={styles.input}
+				value={email}
+				onChange={(e) => setEmail(e.target.value)}
+			/>
+
+			<input
+				type="password"
+				placeholder="Password"
+				className={styles.input}
+				value={password}
+				onChange={(e) => setPassword(e.target.value)}
+				onKeyDown={(e) => {
+					if (e.key === "Enter") {
+						login();
+					}
+				}}
+			/>
+
+			{error && <p className={styles.error}>{error}</p>}
+
+			<button
+				onClick={login}
+				className={styles.primaryButton}
+				disabled={loading}
+			>
+				{loading ? "Signing in..." : "Sign In"}
+			</button>
+
+			<p className={styles.registerText}>
+				{"Don't have an account?"}{" "}
+				<a href="/register" className={styles.signupLink}>
+					Sign Up
+				</a>
+			</p>
+		</div>
+	);
 }

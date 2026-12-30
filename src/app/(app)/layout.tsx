@@ -25,21 +25,18 @@ export const metadata = {
   themeColor: "#black"
 }
 
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-   return (
-      <div className={styles.appWrapper}>
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div>
+      <div>
         <RegisterSW />
         <AuthProvider>
-          <div className={styles.appContent}>
+          <main className={styles.appContent}>
             {children}
-          </div>
+          </main>
           <NavBar />
         </AuthProvider>
       </div>
-  )
+    </div>
+  );
 }

@@ -1,0 +1,140 @@
+:root {
+	--first-color: #8ecccc;
+	--second-color: #50717b;
+	--third-color: #3a4042;
+	--fourth-color: #212121;
+
+	--background: var(--fourth-color);
+	--foreground: #e6e6e6;
+}
+
+/* Page Container */
+.container {
+	padding: 20px;
+	max-width: 600px;
+	margin: 0 auto;
+	font-family: system-ui, sans-serif;
+	color: var(--foreground);
+}
+
+/* Title + Subtitle */
+.title {
+	font-size: 28px;
+	font-weight: bold;
+	margin-bottom: 10px;
+	color: var(--first-color);
+}
+
+.subtitle {
+	font-size: 16px;
+	color: #bbb;
+	margin-bottom: 20px;
+}
+
+/* Group List Section */
+.groupSection {
+	margin-bottom: 24px;
+}
+
+.groupList {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+/* Group Item Container contains both the group item (link/name) and the settings button */
+.groupItemContainer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+.groupItemContainer button {
+	background: none;
+	border: none;
+	color: var(--foreground);
+	cursor: pointer;
+	font-size: 16px;
+	padding: 8px;
+	border-radius: 5px;
+	transition: background 0.15s ease;
+}
+.groupItemContainer button:hover {
+	background: rgba(255, 255, 255, 0.1);
+}
+.groupItem {
+	flex: 1;
+	margin-right: 10px;
+}
+
+.groupItem a {
+	display: block;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--third-color);
+	color: var(--foreground);
+	text-decoration: none;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.leaveButton {
+	background: #b22222;
+	color: white;
+	padding: 8px 12px;
+	border: none;
+	border-radius: 5px;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.groupName {
+	display: block;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--third-color);
+	color: var(--foreground);
+	text-decoration: none;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.groupName:hover {
+	background: #2a2a2a;
+	transform: translateY(-2px);
+}
+
+.noGroup {
+	color: #aaa;
+	margin-bottom: 20px;
+}
+
+/* Card Grid */
+.cardGrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.card {
+	display: block;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--third-color);
+	text-decoration: none;
+	color: var(--foreground);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.card:hover {
+	background: #2a2a2a;
+	transform: translateY(-2px);
+}

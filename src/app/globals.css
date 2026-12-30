@@ -1,6 +1,20 @@
+/* @import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities; */
+
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --first-color: #8ecccc;
+  --second-color: #50717b;
+  --third-color: #3a4042;
+  --fourth-color: #212121;
+  --fifth-color: #171717;
+  --sixth-color: #0a0a0a;
+  --text-primary: #1f3a6d;
+  --text-secondary: #555;
+  --background: var(--fourth-color);
+  --foreground: #e6e6e6;
 }
 
 @media (prefers-color-scheme: dark) {

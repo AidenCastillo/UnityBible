@@ -1,0 +1,191 @@
+:root {
+	--first-color: #8ecccc;
+	--second-color: #50717b;
+	--third-color: #3a4042;
+	--fourth-color: #212121;
+
+	--background: var(--fourth-color);
+	--foreground: #e6e6e6;
+}
+
+/* Page Container */
+.container {
+	padding: 20px;
+	max-width: 600px;
+	margin: 0 auto;
+	font-family: system-ui, sans-serif;
+	color: var(--foreground);
+}
+
+/* Title + Subtitle */
+.title {
+	font-size: 28px;
+	font-weight: bold;
+	margin-bottom: 10px;
+	color: var(--first-color);
+}
+
+.subtitle {
+	font-size: 16px;
+	color: #bbb;
+	margin-bottom: 20px;
+}
+
+/* Group List Section */
+.groupSection {
+	margin-bottom: 24px;
+}
+
+.groupList {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.groupItem {
+	margin-bottom: 10px;
+}
+
+.groupName {
+	display: block;
+	padding: 12px;
+	border-radius: 10px;
+	background: var(--third-color);
+	color: var(--foreground);
+	text-decoration: none;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.groupName:hover {
+	background: #2a2a2a;
+	transform: translateY(-2px);
+}
+
+.noGroup {
+	color: #aaa;
+	margin-bottom: 20px;
+}
+
+/* Card Grid */
+.cardGrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+.card {
+	display: block;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--third-color);
+	text-decoration: none;
+	color: var(--foreground);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.card:hover {
+	background: #2a2a2a;
+	transform: translateY(-2px);
+}
+
+.darkCard {
+	display: block;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--fourth-color);
+	text-decoration: none;
+	color: var(--foreground);
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.blankButton {
+	display: inline-block;
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: var(--third-color);
+	color: var(--foreground);
+	text-decoration: none;
+	font-weight: bold;
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.userHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 20px;
+}
+
+.profilePicture {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	background: var(--third-color);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.input {
+	width: 100%;
+	padding: 10px;
+	border-radius: 8px;
+	border: 1px solid #555;
+	background: var(--third-color);
+	color: var(--foreground);
+	margin-bottom: 12px;
+}
+
+.primaryButton {
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	font-weight: bold;
+	border: none;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.primaryButton:hover {
+	background: #7ab0b0;
+	transform: translateY(-2px);
+}
+
+.secondaryButton {
+	padding: 10px 16px;
+	border-radius: 8px;
+	background: var(--first-color);
+	color: var(--fourth-color);
+	font-weight: bold;
+	border: none;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+
+.secondaryButton:hover {
+	background: #3a5c63;
+	transform: translateY(-2px);
+}
+
+.settingsOptions {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
