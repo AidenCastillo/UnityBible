@@ -1,0 +1,62 @@
+.commentForm {
+	display: grid;
+	gap: 0.65rem;
+	margin-top: 1.2rem;
+	padding-top: 1.2rem;
+	border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.inputLabel {
+	color: #f1f5f9;
+	font-size: 0.9rem;
+	font-weight: 650;
+}
+
+.commentInput {
+	width: 100%;
+	min-height: 8rem;
+	resize: vertical;
+	border: 1px solid #475569;
+	border-radius: 10px;
+	padding: 0.8rem 0.9rem;
+	background: #111a20;
+	color: #f8fafc;
+	font: inherit;
+	line-height: 1.55;
+}
+
+.commentInput:focus {
+	border-color: #8ecccc;
+	outline: 2px solid rgba(142, 204, 204, 0.22);
+}
+
+.commentInput:disabled {
+	opacity: 0.65;
+}
+
+.markdownHint {
+	color: #aab8c5;
+	font-size: 0.78rem;
+	line-height: 1.45;
+}
+
+.commentButton {
+	justify-self: start;
+	border: 0;
+	border-radius: 8px;
+	padding: 0.65rem 1rem;
+	background: #8ecccc;
+	color: #17252a;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.commentButton:hover:not(:disabled) {
+	background: #a7dddd;
+}
+
+.commentButton:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}

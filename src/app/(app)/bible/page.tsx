@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import styles from "./page.module.css";
 import VerseBlock from "./VerseBlock";
 import CommentaryDrawer from "./CommentaryDrawer";
-import type { Group, User, ReaderProfile, BibleVersionData } from "@/lib/Types";
-import { useRouter } from "next/navigation";
+import type { Group, ReaderProfile, BibleVersionData } from "@/lib/Types";
 import { loadUser } from "@/components/AuthProvider";
+
+type CommentaryMarkerState = {
+	key: string;
+	verses: Set<number>;
+	error: string;
+};
 
 type BookData = {
 	Info: {
@@ -69,11 +74,13 @@ export default function Bible() {
 	const [readerProfile, setReaderProfile] = useState<ReaderProfile | null>(
 		null,
 	);
-	const [user, setUser] = useState<User | null>(null);
 	const [groups, setGroups] = useState<Group[]>([]);
 	const [bibleData, setBibleData] = useState<BibleVersionData | null>(null);
 	const [bookData, setBookData] = useState<BookData | null>(null);
 	const [selectedVerse, setSelectedVerse] = useState<number | null>(null);
+	const [commentaryMarkers, setCommentaryMarkers] =
+		useState<CommentaryMarkerState | null>(null);
+	const [commentaryRefresh, setCommentaryRefresh] = useState(0);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -91,8 +98,6 @@ export default function Bible() {
 			const userData = await loadUser();
 
 			if (userData) {
-				setUser(userData);
-				console.log("User data loaded:", userData);
 				setGroups(userData.group || []);
 			}
 
@@ -122,7 +127,6 @@ export default function Bible() {
 
 		init();
 	}, [urlBook, urlChapter, urlVerse]);
-
 	useEffect(() => {
 		if (!readerProfile) return;
 
@@ -140,6 +144,75 @@ export default function Bible() {
 				setLoading(false);
 			});
 	}, [readerProfile]);
+
+	useEffect(() => {
+		if (!readerProfile || !bibleData || !bookData) return;
+		if (!group_id) return;
+
+		const controller = new AbortController();
+		const currentProfile = readerProfile;
+		const key = `${group_id}|${currentProfile.currentReading.book}|${currentProfile.currentReading.chapter}`;
+		const maxVerse = Object.keys(
+			bookData.Chapters[currentProfile.currentReading.book]?.[
+				String(currentProfile.currentReading.chapter)
+			] || {},
+		).length;
+		async function loadCommentaryMarkers() {
+			const params = new URLSearchParams({
+				book: currentProfile.currentReading.book,
+				chapter: String(currentProfile.currentReading.chapter),
+			});
+			try {
+				const response = await fetch(
+					`/api/groups/${encodeURIComponent(group_id)}/commentary?${params}`,
+					{
+						headers: {
+							Authorization: `Bearer ${localStorage.getItem("token")}`,
+						},
+						signal: controller.signal,
+					},
+				);
+				if (!response.ok) {
+					throw new Error(
+						"Could not check for group notes on this chapter.",
+					);
+				}
+				const entries = (await response.json()) as {
+					startVerse: number;
+					endVerse: number;
+				}[];
+				const marked = new Set<number>();
+				for (const entry of entries) {
+					for (
+						let number = Math.max(1, entry.startVerse);
+						number <= Math.min(entry.endVerse, maxVerse);
+						number += 1
+					) {
+						marked.add(number);
+					}
+				}
+				setCommentaryMarkers({ key, verses: marked, error: "" });
+			} catch (loadError) {
+				if (
+					loadError instanceof DOMException &&
+					loadError.name === "AbortError"
+				) {
+					return;
+				}
+				setCommentaryMarkers({
+					key,
+					verses: new Set(),
+					error:
+						loadError instanceof Error
+							? loadError.message
+							: "Could not check for group notes on this chapter.",
+				});
+			}
+		}
+
+		void loadCommentaryMarkers();
+		return () => controller.abort();
+	}, [group_id, readerProfile, bibleData, bookData, commentaryRefresh]);
 
 	async function updateReading(book: string, chapter: number) {
 		if (!bibleData?.books[book]) {
@@ -162,28 +235,58 @@ export default function Bible() {
 	}
 	const router = useRouter();
 	function changeGroup(newGroupId: string, book: string, chapter: number) {
-		if (newGroupId) {
-			router.push(
-				`/groups/${newGroupId}/bible?book=${book}&chapter=${chapter}`,
-			);
-		} else {
-			router.push(`/bible?book=${book}&chapter=${chapter}`);
-		}
+		const url = newGroupId
+			? `/groups/${encodeURIComponent(newGroupId)}/bible?book=${encodeURIComponent(book)}&chapter=${chapter}`
+			: `/bible?book=${encodeURIComponent(book)}&chapter=${chapter}`;
+
+		router.push(url, { scroll: false });
 	}
 
-	if (loading || !readerProfile || !bibleData || !bookData) {
+	if (loading) {
 		return <p>Loading...</p>;
+	}
+	if (error || !readerProfile || !bibleData || !bookData) {
+		return (
+			<p role="alert">{error || "Bible reader could not be loaded."}</p>
+		);
 	}
 
 	const bookName = readerProfile.currentReading.book;
 	const chapter = readerProfile.currentReading.chapter.toString();
 	const chapterData = bookData.Chapters[bookName]?.[chapter];
+	const verseCount = Object.keys(chapterData || {}).length;
+	const markerKey = `${group_id}|${bookName}|${chapter}`;
+	const commentaryVerses =
+		commentaryMarkers?.key === markerKey
+			? commentaryMarkers.verses
+			: new Set<number>();
+	const commentaryError =
+		commentaryMarkers?.key === markerKey ? commentaryMarkers.error : "";
+
+	function markCommentaryRange(startVerse: number, endVerse: number) {
+		setCommentaryMarkers((current) => {
+			const verses =
+				current?.key === markerKey
+					? new Set(current.verses)
+					: new Set<number>();
+			for (let number = startVerse; number <= endVerse; number += 1) {
+				verses.add(number);
+			}
+			return { key: markerKey, verses, error: "" };
+		});
+	}
+
+	function refreshCommentaryMarkers() {
+		setCommentaryMarkers(null);
+		setCommentaryRefresh((current) => current + 1);
+	}
 
 	return (
 		<div>
-			<h1>{readerProfile.version}</h1>
+			<h1 className={styles.readerHeading}>
+				{readerProfile.version} Bible
+			</h1>
 
-			{/* Book + Chapter + Group Select */}
 			<div className={styles.bookSelection}>
 				<select
 					value={bookName}
@@ -232,7 +335,19 @@ export default function Bible() {
 				</select>
 			</div>
 
-			{/* Chapter Text */}
+			<h2 className={styles.readerHeading}>
+				{bookName} {chapter}
+			</h2>
+			<p className={styles.readerSubheading}>
+				Select a verse to read and share notes.
+				{group_id &&
+					" Marked verses have notes shared with your group."}
+			</p>
+			{commentaryError && (
+				<p className={styles.commentaryError} role="status">
+					{commentaryError}
+				</p>
+			)}
 			<div className={styles.readingContainer}>
 				{chapterData ? (
 					Object.entries(chapterData).map(([verse, text]) => (
@@ -240,6 +355,7 @@ export default function Bible() {
 							key={verse}
 							verse={verse}
 							text={text}
+							hasCommentary={commentaryVerses.has(Number(verse))}
 							onClick={(v) => setSelectedVerse(v)}
 						/>
 					))
@@ -248,12 +364,16 @@ export default function Bible() {
 				)}
 
 				<CommentaryDrawer
+					key={`${group_id}|${bookName}|${chapter}|${selectedVerse}`}
 					visible={selectedVerse !== null}
 					onClose={() => setSelectedVerse(null)}
 					book={bookName}
 					chapter={readerProfile.currentReading.chapter}
 					verse={selectedVerse}
-					group_id={group_id || ""}
+					verseCount={verseCount}
+					groupId={group_id || ""}
+					onCommentaryAdded={markCommentaryRange}
+					onCommentaryChanged={refreshCommentaryMarkers}
 				/>
 			</div>
 		</div>

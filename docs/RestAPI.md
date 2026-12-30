@@ -96,3 +96,23 @@ API tokens will be provided to you upon request. Please contact for more informa
         - `group_id`: The ID of the group (required).
     - Request Body:
         - `post_id`: The ID of the post to delete (required).
+- `GET /api/groups/{group_id}/commentary`: Retrieve commentary shared with a group for a Bible chapter or verse.
+    - Path Parameters:
+        - `group_id`: The ID of the group (required; the caller must be a group member).
+    - Query Parameters:
+        - `book`: Bible book name (required).
+        - `chapter`: Chapter number (required).
+        - `verse`: Optional verse number; entries spanning that verse are returned.
+- `POST /api/groups/{group_id}/commentary`: Share a Markdown note with the group.
+    - Query Parameters:
+        - `book`: Bible book name (required).
+        - `chapter`: Chapter number (required).
+    - Request Body:
+        - `text`: Markdown note (required; up to 20,000 characters).
+        - `startVerse`: First verse in the inclusive passage range (required).
+        - `endVerse`: Last verse in the inclusive passage range (required).
+    - Notes can link to internal pages or passages using Markdown links, for example `[John 3:16](/bible?book=John&chapter=3&verse=16)`.
+    - The author or a group admin can edit a note with `PATCH /api/groups/{group_id}/commentary` using `{ "id": "<note-id>", "text": "...", "startVerse": 1, "endVerse": 2 }`, or remove one with `DELETE` using `{ "id": "<note-id>" }`.
+    - Bible links written as `/bible?...` open inside the current group Bible when the note is viewed from a group.
+
+The one-time PostgreSQL range constraint and lookup index are in `docs/migrations/20261230_commentary_verse_ranges.sql`.

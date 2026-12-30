@@ -12,6 +12,9 @@ const customJestConfig = {
 	coverageDirectory: "coverage",
 	coverageProvider: "v8" as const,
 	testEnvironment: "node",
+	moduleNameMapper: {
+		"^@/(.*)$": "<rootDir>/src/$1",
+	},
 	// setupFilesAfterEnv: ["./jest.setup.js"],
 };
 
