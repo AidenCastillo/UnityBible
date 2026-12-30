@@ -81,7 +81,7 @@ export default function HomePage() {
 						<h3>Verse Links</h3>
 						<p>Cross‑reference scripture</p>
 					</Link>
-					<Link href="/" className={styles.card}>
+					<Link href="/roadmap" className={styles.card}>
 						<h3>UnityBible</h3>
 						<p>Discover new content</p>
 					</Link>
