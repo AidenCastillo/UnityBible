@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 
 export default function AuthProvider({
 	children,
@@ -13,29 +14,50 @@ export default function AuthProvider({
 
 	useEffect(() => {
 		async function checkAuth() {
-			const token = localStorage.getItem("token");
+			if (!supabase) {
+				const token = localStorage.getItem("token");
+				if (!token) {
+					router.replace("/login");
+					return;
+				}
+				const res = await fetch("/api/auth/me", {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				if (!res.ok) {
+					localStorage.removeItem("token");
+					router.replace("/login");
+					return;
+				}
+				setLoading(false);
+				return;
+			}
 
-			// No token → not logged in
-			if (!token) {
+			// Let Supabase look up the actual authenticated browser context session natively
+			const {
+				data: { session },
+			} = await supabase.auth.getSession();
+
+			// No session found → definitely not logged in
+			if (!session) {
 				router.replace("/login");
 				return;
 			}
 
-			// Verify token with server
+			// Verify token metadata with your migrated /api/auth/me layout endpoint
 			const res = await fetch("/api/auth/me", {
 				headers: {
-					Authorization: `Bearer ${token}`,
+					Authorization: `Bearer ${session.access_token}`,
 				},
 			});
 
 			if (!res.ok) {
-				// Token invalid or expired
-				localStorage.removeItem("token");
+				// Session or token is malformed, dead, or RLS blocked
+				await supabase.auth.signOut();
 				router.replace("/login");
 				return;
 			}
 
-			// User is authenticated
+			// User is safely validated! Clear the loading screen blocker
 			setLoading(false);
 		}
 
@@ -48,26 +70,48 @@ export default function AuthProvider({
 }
 
 export async function loadUser() {
-	const token = localStorage.getItem("token");
-	if (!token) {
+	if (!supabase) {
+		const token = localStorage.getItem("token");
+		if (!token) {
+			window.location.href = "/login";
+			return null;
+		}
+		const res = await fetch("/api/auth/me", {
+			headers: { Authorization: `Bearer ${token}` },
+		});
+		if (!res.ok) {
+			localStorage.removeItem("token");
+			window.location.href = "/login";
+			return null;
+		}
+		const data = await res.json();
+		localStorage.setItem("userData", JSON.stringify(data));
+		return data;
+	}
+
+	const {
+		data: { session },
+	} = await supabase.auth.getSession();
+
+	if (!session) {
 		window.location.href = "/login";
-		return;
+		return null;
 	}
 
 	const res = await fetch("/api/auth/me", {
 		headers: {
-			Authorization: `Bearer ${token}`,
+			Authorization: `Bearer ${session.access_token}`,
 		},
 	});
 
 	if (!res.ok) {
+		await supabase.auth.signOut();
 		localStorage.removeItem("token");
 		window.location.href = "/login";
-		return;
+		return null;
 	}
 
 	const data = await res.json();
-
 	localStorage.setItem("userData", JSON.stringify(data));
 	return data;
 }

@@ -3,11 +3,6 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export default function RegisterPage() {
 	const [email, setEmail] = useState("");
@@ -23,8 +18,8 @@ export default function RegisterPage() {
 			return;
 		}
 
-		if (password.length < 6) {
-			alert("Password must be at least 6 characters");
+		if (password.length < 8) {
+			alert("Password must be at least 8 characters");
 			return;
 		}
 
@@ -33,25 +28,18 @@ export default function RegisterPage() {
 			return;
 		}
 		try {
-			const { data, error } = await supabase.auth.signUp({
-				email: email,
-				password: password,
-				options: {
-					// Custom fields like Display Name are saved securely here [1]
-					data: {
-						display_name: displayName,
-					},
-				},
+			const response = await fetch("/api/auth/register", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email, password, display_name: displayName }),
 			});
-
-			if (error) {
-				alert(`Registration failed: ${error.message}`);
+			const data = await response.json();
+			if (!response.ok) {
+				alert(`Registration failed: ${data.error || "Unknown error"}`);
 				return;
 			}
-			if (data) {
-				alert("Registration successful! Please log in.");
-				router.push("/login");
-			}
+			alert("Registration successful! Please log in.");
+			router.push("/login");
 		} catch (err) {
 			console.error("Registration failed", err);
 		}

@@ -1,4 +1,5 @@
-import { supabase } from "./db";
+import jwt from "jsonwebtoken";
+import { databaseMode, supabase } from "./db";
 
 export async function verifyAuth(req: Request): Promise<{ id: string } | null> {
 	const auth = req.headers.get("Authorization");
@@ -19,18 +20,23 @@ export async function verifyAuth(req: Request): Promise<{ id: string } | null> {
 	if (!token) return null;
 
 	try {
-		// Let Supabase verify the JWT and fetch the real user record securely
-		const {
-			data: { user },
-			error,
-		} = await supabase.auth.getUser(token);
+		if (databaseMode === "supabase") {
+			if (!supabase) return null;
+			const {
+				data: { user },
+				error,
+			} = await supabase.auth.getUser(token);
 
-		if (error || !user) {
-			return null;
+			if (error || !user) return null;
+			return { id: user.id };
 		}
 
-		// Return the validated user ID
-		return { id: user.id };
+		const payload = jwt.verify(token, process.env.JWT_SECRET!) as {
+			id?: string;
+			userId?: string;
+		};
+		const id = payload.id || payload.userId;
+		return id ? { id } : null;
 	} catch {
 		return null;
 	}

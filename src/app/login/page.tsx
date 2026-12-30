@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import styles from "./page.module.css";
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
 	const [email, setEmail] = useState("");
@@ -19,6 +15,23 @@ export default function LoginPage() {
 		setError("");
 
 		try {
+			if (!supabase) {
+				const response = await fetch("/api/auth/login", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ email, password }),
+				});
+				const data = await response.json();
+				if (!response.ok) {
+					setError(data.error || "Login failed");
+					setLoading(false);
+					return;
+				}
+				localStorage.setItem("token", data.token);
+				window.location.href = "/home";
+				return;
+			}
+
 			const { data, error: authError } =
 				await supabase.auth.signInWithPassword({
 					email: email,

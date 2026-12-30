@@ -21,9 +21,9 @@ View the full API documentation for Unity Bible at [docs/RestAPI.md](docs/RestAP
 
 ## Getting Started
 
-Postgres is required to run this project. Please ensure you have Postgres installed and running on your machine. You can download it from [here](https://www.postgresql.org/download/).
+Local development defaults to Postgres. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, and `JWT_SECRET`. Supabase credentials can remain in `.env`; they do not switch the local backend.
 
-Copy over the `.env.example` file to `.env` and fill in the required environment variables.
+To test Supabase before deployment, set `NEXT_PUBLIC_DATABASE_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. The mode is inlined into the browser bundle at build time, so set it to `supabase` for the Vercel build. Keep the service-role key server-only; it is required for server-side profile management.
 
 Run the development server:
 
