@@ -96,6 +96,8 @@ API tokens will be provided to you upon request. Please contact for more informa
         - `group_id`: The ID of the group (required).
     - Request Body:
         - `post_id`: The ID of the post to delete (required).
+- A post may include a `poll` object when created with `POST /api/groups/{group_id}/posts`: `{ "question": "...", "options": ["...", "..."] }`. Polls support 2–6 distinct options.
+- `POST /api/groups/{group_id}/posts/{post_id}/poll`: Vote in a group post poll using `{ "optionIndex": 0 }`. A member may change their vote; each member has one current vote per poll. The posts endpoint includes poll vote totals and the current member's selection.
 - `GET /api/groups/{group_id}/commentary`: Retrieve commentary shared with a group for a Bible chapter or verse.
     - Path Parameters:
         - `group_id`: The ID of the group (required; the caller must be a group member).
@@ -116,3 +118,4 @@ API tokens will be provided to you upon request. Please contact for more informa
     - Bible links written as `/bible?...` open inside the current group Bible when the note is viewed from a group.
 
 The one-time PostgreSQL range constraint and lookup index are in `docs/migrations/20261230_commentary_verse_ranges.sql`.
+Poll columns and vote storage are in `docs/migrations/20261230_group_post_polls.sql`.

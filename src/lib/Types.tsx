@@ -69,6 +69,16 @@ export type GroupPost = {
 	author_display_name: string;
 	content: string;
 	created_at: string;
+	poll: GroupPostPoll | null;
+};
+
+export type GroupPostPoll = {
+	question: string;
+	options: {
+		label: string;
+		votes: number;
+	}[];
+	myVote: number | null;
 };
 
 export type GroupPostLike = {
